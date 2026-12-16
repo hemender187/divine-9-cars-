@@ -1,0 +1,174 @@
+import { useRef, useState } from 'react';
+import { CheckCircle2, ImagePlus, Loader2, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import clsx from 'clsx';
+import { PHOTO_RULES, PHOTO_VIEWS, type PhotoView } from '@/lib/constants';
+import { removeCarPhoto, uploadCarPhoto, validatePhoto } from '@/api/storage';
+import { friendlyError } from '@/lib/supabase';
+import { AngleGuide } from './AngleGuide';
+import type { PhotoItem } from './PhotoUploader';
+
+type Slot = (typeof PHOTO_VIEWS)[number];
+const SLOTS = PHOTO_VIEWS.filter((v) => v.group !== 'other');
+export const REQUIRED_VIEWS: PhotoView[] = PHOTO_VIEWS.filter((v) => v.required).map((v) => v.value);
+const ORDER = new Map<string, number>(PHOTO_VIEWS.map((v, i) => [v.value, i]));
+const byAngle = (a: PhotoItem, b: PhotoItem) => (ORDER.get(a.view) ?? 99) - (ORDER.get(b.view) ?? 99);
+
+/** Missing required angles (labels), for the step check. */
+export function missingAngles(items: PhotoItem[]): string[] {
+  return REQUIRED_VIEWS.filter((v) => !items.some((i) => i.view === v && i.status === 'done')).map((v) => PHOTO_VIEWS.find((x) => x.value === v)!.label);
+}
+
+/** Sell page photo step: one box per required angle with a picture of what to shoot, plus damage photos. */
+export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
+  userId: string; carId: string; items: PhotoItem[]; onChange: (fn: (prev: PhotoItem[]) => PhotoItem[]) => void; showErrors?: boolean;
+}) {
+  const [rejects, setRejects] = useState<string[]>([]);
+  const fileFor = useRef<HTMLInputElement>(null);
+  const target = useRef<{ view: PhotoView; replace?: PhotoItem } | null>(null);
+
+  const set = (fn: (prev: PhotoItem[]) => PhotoItem[]) => onChange((prev) => [...fn(prev)].sort(byAngle));
+  const patch = (key: string, p: Partial<PhotoItem>) => onChange((prev) => prev.map((it) => (it.key === key ? { ...it, ...p } : it)));
+
+  async function start(item: PhotoItem) {
+    patch(item.key, { status: 'uploading', progress: 0, error: undefined });
+    try {
+      const { path, url } = await uploadCarPhoto(userId, carId, item.file!, (pct) => patch(item.key, { progress: pct }));
+      patch(item.key, { status: 'done', progress: 100, path, url });
+      URL.revokeObjectURL(item.url);
+    } catch (e) {
+      patch(item.key, { status: 'error', error: friendlyError(e) });
+    }
+  }
+
+  async function dropFile(item: PhotoItem) {
+    if (item.path && !item.original) { try { await removeCarPhoto(item.path); } catch { /* harmless */ } }
+  }
+
+  function pick(view: PhotoView, replace?: PhotoItem) {
+    target.current = { view, replace };
+    if (fileFor.current) { fileFor.current.multiple = view === 'damage'; fileFor.current.click(); }
+  }
+
+  function onFiles(files: FileList | null) {
+    const t = target.current;
+    if (!files?.length || !t) return;
+    const bad: string[] = [];
+    const add: PhotoItem[] = [];
+    const room = PHOTO_RULES.maxFiles - items.length + (t.replace ? 1 : 0);
+    for (const f of Array.from(files)) {
+      const err = validatePhoto(f);
+      if (err) { bad.push(err); continue; }
+      if (add.length >= room) { bad.push(`Maximum ${PHOTO_RULES.maxFiles} photos`); break; }
+      add.push({ key: crypto.randomUUID(), url: URL.createObjectURL(f), path: null, view: t.view, progress: 0, status: 'uploading', file: f });
+      if (t.view !== 'damage') break; // one photo per angle
+    }
+    setRejects(bad);
+    if (!add.length) return;
+    const old = t.replace ?? (t.view !== 'damage' ? items.find((i) => i.view === t.view) : undefined);
+    set((prev) => [...prev.filter((p) => p.key !== old?.key), ...add]);
+    if (old) void dropFile(old);
+    add.forEach((a) => void start(a));
+  }
+
+  function remove(item: PhotoItem) {
+    set((prev) => prev.filter((i) => i.key !== item.key));
+    void dropFile(item);
+  }
+
+  const doneRequired = REQUIRED_VIEWS.filter((v) => items.some((i) => i.view === v && i.status === 'done')).length;
+  const pct = Math.round((doneRequired / REQUIRED_VIEWS.length) * 100);
+  const extras = items.filter((i) => i.view === 'damage' || i.view === 'other' || i.view === 'interior');
+
+  const PhotoBox = ({ it, label }: { it: PhotoItem; label: string }) => (
+    <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunken">
+      <img src={it.url} alt={label} className="h-full w-full object-cover" />
+      {it.status === 'done' && <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-white"><CheckCircle2 className="h-3 w-3" aria-hidden />Done</span>}
+      {it.status === 'uploading' && (
+        <div className="absolute inset-x-0 bottom-0 bg-white/90 p-2">
+          <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold"><Loader2 className="h-3 w-3 animate-spin" aria-hidden />Uploading {it.progress}%</div>
+          <div className="h-1.5 rounded bg-line" role="progressbar" aria-valuenow={it.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} upload`}><div className="h-1.5 rounded bg-navy transition-all" style={{ width: `${it.progress}%` }} /></div>
+        </div>
+      )}
+      {it.status === 'error' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/90 p-2 text-center text-xs text-danger">
+          {it.error}
+          <button type="button" onClick={() => void start(it)} className="inline-flex items-center gap-1 rounded-lg border border-danger/40 px-2 py-1 font-semibold"><RotateCcw className="h-3 w-3" aria-hidden />Retry</button>
+        </div>
+      )}
+    </div>
+  );
+
+  const SlotCard = ({ s }: { s: Slot }) => {
+    const it = items.find((i) => i.view === s.value);
+    const missing = showErrors && s.required && !(it && it.status === 'done');
+    return (
+      <li key={s.value} className={clsx('flex flex-col overflow-hidden rounded-xl border bg-white transition', missing ? 'border-danger ring-1 ring-danger/30' : it ? 'border-success/40' : 'border-line')}>
+        {it ? PhotoBox({ it, label: s.label }) : (
+          <button type="button" onClick={() => pick(s.value)} className="group relative aspect-[4/3] bg-gradient-to-b from-[#F4F6FB] to-[#E9EDF6] p-2" aria-label={`Upload ${s.label} photo`}>
+            <AngleGuide view={s.value} className="h-full w-full transition duration-300 group-hover:scale-105" />
+          </button>
+        )}
+        <div className="flex flex-1 flex-col gap-1 p-2.5">
+          <p className="text-[13px] font-semibold leading-tight">{s.label}{s.required ? <span className="text-danger"> *</span> : <span className="font-normal text-ink-muted"> (if any)</span>}</p>
+          <p className="text-[11.5px] leading-snug text-ink-muted">{s.tip}</p>
+          <div className="mt-auto flex gap-1.5 pt-1.5">
+            {it ? (
+              <>
+                <button type="button" onClick={() => pick(s.value, it)} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg border border-line-strong text-xs font-semibold"><RefreshCw className="h-3.5 w-3.5" aria-hidden />Change</button>
+                <button type="button" onClick={() => remove(it)} aria-label={`Remove ${s.label} photo`} className="grid h-8 w-8 place-items-center rounded-lg text-danger hover:bg-danger-soft"><Trash2 className="h-4 w-4" aria-hidden /></button>
+              </>
+            ) : (
+              <button type="button" onClick={() => pick(s.value)} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-navy text-xs font-semibold text-white"><ImagePlus className="h-3.5 w-3.5" aria-hidden />Upload</button>
+            )}
+          </div>
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <input ref={fileFor} type="file" accept={PHOTO_RULES.types.join(',')} className="sr-only" aria-label="Choose photo"
+        onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} />
+
+      <div className="sticky top-[76px] z-10 rounded-xl border border-line bg-white/95 p-3 shadow-card backdrop-blur">
+        <div className="flex items-center justify-between text-sm"><span className="font-semibold">{doneRequired} of {REQUIRED_VIEWS.length} required photos</span><span className="text-ink-muted">{pct}%</span></div>
+        <div className="mt-2 h-2 rounded-full bg-line"><div className={clsx('h-2 rounded-full transition-all', pct === 100 ? 'bg-success' : 'bg-navy')} style={{ width: `${pct}%` }} /></div>
+      </div>
+
+      {rejects.length > 0 && <ul className="rounded-xl bg-danger-soft p-3 text-sm text-danger" role="alert">{rejects.map((r) => <li key={r}>{r}</li>)}</ul>}
+
+      {(['exterior', 'interior'] as const).map((g) => (
+        <section key={g}>
+          <h3 className="mb-3 text-base font-bold">{g === 'exterior' ? 'Exterior' : 'Interior'} <span className="font-normal text-ink-muted">· {SLOTS.filter((s) => s.group === g).length} photos</span></h3>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {SLOTS.filter((s) => s.group === g).map((s) => SlotCard({ s }))}
+          </ul>
+        </section>
+      ))}
+
+      <section>
+        <h3 className="mb-1 text-base font-bold">Damages, dents and scratches</h3>
+        <p className="mb-3 text-sm text-ink-muted">If there are any, add a close-up of each one. Honest photos build trust and avoid surprises at inspection.</p>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {extras.map((it) => (
+            <li key={it.key} className="flex flex-col overflow-hidden rounded-xl border border-line bg-white">
+              {PhotoBox({ it, label: 'Damage photo' })}
+              <div className="flex items-center justify-between p-2.5">
+                <span className="text-[13px] font-semibold">{PHOTO_VIEWS.find((v) => v.value === it.view)?.label}</span>
+                <button type="button" onClick={() => remove(it)} aria-label="Remove photo" className="grid h-8 w-8 place-items-center rounded-lg text-danger hover:bg-danger-soft"><Trash2 className="h-4 w-4" aria-hidden /></button>
+              </div>
+            </li>
+          ))}
+          <li>
+            <button type="button" onClick={() => pick('damage')} className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong bg-surface-sunken p-3 text-center hover:border-navy">
+              <AngleGuide view="damage" className="h-16 w-16" />
+              <span className="inline-flex items-center gap-1 text-sm font-semibold"><Plus className="h-4 w-4" aria-hidden />Add damage photos</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+      <p className="text-[13px] text-ink-muted">JPG, PNG or WebP · up to {PHOTO_RULES.maxBytes / 1024 / 1024} MB each. Take photos in daylight with the whole part in frame. The front photo is used as the cover.</p>
+    </div>
+  );
+}

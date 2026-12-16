@@ -1,0 +1,157 @@
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Alert, Button, ButtonLink, Container, Input, Textarea, useSeo } from '@/components/ui';
+import { BRAND } from '@/lib/constants';
+import { useContact } from '@/components/SiteContent';
+import { telHref, waHref } from '@/api/site';
+
+type Page = 'about' | 'contact' | 'faqs' | 'terms' | 'privacy' | 'refund' | 'delete-account' | '404';
+
+function Prose({ title, updated, children }: { title: string; updated?: string; children: ReactNode }) {
+  return (
+    <Container className="max-w-3xl py-12">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+      {updated && <p className="mt-2 text-sm text-ink-muted">Last updated: {updated}</p>}
+      <div className="mt-8 flex flex-col gap-4 leading-7 text-ink [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc">{children}</div>
+    </Container>
+  );
+}
+
+const TEMPLATE_NOTE = <Alert kind="warning">Template text — have this reviewed by a qualified lawyer and updated with your registered business details before launch.</Alert>;
+
+const FAQS: [string, string][] = [
+  ['How do I sell my car?', 'Create a free account, choose Sell Car and complete the six steps: car details, registration and usage, price and description, photos, contact details and preview. Your listing goes live after our team approves it.'],
+  ['How long does approval take?', 'Most listings are reviewed within one working day. If something needs fixing we will tell you why in your dashboard, and you can edit and resubmit.'],
+  ['Is it free to list?', 'Listing is currently free. If that changes, we will tell you clearly before you submit.'],
+  ['How do buyers contact me?', 'Buyers send an enquiry from your listing. You see it under Dashboard › Enquiries with their name and number. Your number is shown only to buyers who have enquired.'],
+  ['What are “Demo listings”?', 'Sample cars used to show how the site works before real inventory arrives. They are always badged and cannot be enquired about.'],
+  ['How accurate is the car valuation?', 'It is an indicative estimate based on a standard depreciation model, not a live market price or an offer. Condition, service history and local demand all affect the real price.'],
+  ['Do you provide car loans?', 'We help you plan with the EMI calculator and can connect you with lenders. Approval, rate and tenure are always subject to the lender\'s terms.'],
+  ['Can I edit or remove my listing?', 'Yes. From your dashboard you can edit, pause, mark as sold or delete any listing. Editing a live listing sends it back for a quick review.'],
+];
+
+function ContactForm() {
+  const contact = useContact();
+  const [sent, setSent] = useState(false);
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    // No contact inbox is connected: open the user's email app with the message pre-filled.
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    const body = `Name: ${fd.get('name')}\nPhone: ${fd.get('phone')}\n\n${fd.get('message')}`;
+    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent('Website enquiry')}&body=${encodeURIComponent(body)}`;
+    setSent(true);
+  }
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4 rounded-card border border-line bg-white p-6">
+      <Input name="name" label="Name" required minLength={2} />
+      <Input name="phone" label="Phone" type="tel" required pattern="[0-9+ ]{10,15}" />
+      <Textarea name="message" label="Message" required minLength={10} rows={5} />
+      <Button type="submit">Send message</Button>
+      {sent && <p className="text-sm text-ink-muted">Your email app should have opened with your message. If it didn't, write to {contact.email}.</p>}
+    </form>
+  );
+}
+
+export default function Static({ page }: { page: Page }) {
+  const titles: Record<Page, string> = { about: 'About us', contact: 'Contact us', faqs: 'Frequently asked questions', terms: 'Terms and conditions', privacy: 'Privacy policy', refund: 'Refund policy', 'delete-account': 'Delete your account', '404': 'Page not found' };
+  useSeo(titles[page]);
+  const [open, setOpen] = useState<number | null>(0);
+  const c = useContact();
+
+  switch (page) {
+    case 'about':
+      return (
+        <Prose title="About THE DIVINE 9 CARS">
+          <p className="text-lg text-ink-muted">{BRAND.tagline}</p>
+          <p>THE DIVINE 9 CARS is an Indian marketplace for buying and selling used cars. We built it around one idea: every buyer should be able to trust what they see, and every seller should be able to list their car themselves without middlemen.</p>
+          <h2>What we do</h2>
+          <ul><li>Review every seller listing before it goes live.</li><li>Show clear prices, specifications and ownership details.</li><li>Offer honest tools — indicative valuations and an EMI calculator — clearly labelled as estimates.</li><li>Connect buyers and sellers directly through enquiries.</li></ul>
+          {c.about ? <div className="whitespace-pre-line">{c.about}</div> : <p>[Add your company story, founders, registered entity name and years in business here.]</p>}
+          <div><ButtonLink to="/cars">Browse cars</ButtonLink></div>
+        </Prose>
+      );
+    case 'contact':
+      return (
+        <Container className="py-12">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Contact us</h1>
+          <div className="mt-8 grid gap-8 md:grid-cols-2">
+            <div className="flex flex-col gap-4">
+              <p className="flex items-center gap-3"><Phone className="h-5 w-5 text-gold-ink" aria-hidden /><a href={telHref(c.phone)} className="font-semibold">{c.phone}</a></p>
+              {c.whatsapp && <p className="flex items-center gap-3"><MessageCircle className="h-5 w-5 text-gold-ink" aria-hidden /><a href={waHref(c.whatsapp)} target="_blank" rel="noreferrer" className="font-semibold">WhatsApp {c.whatsapp}</a></p>}
+              <p className="flex items-center gap-3"><Mail className="h-5 w-5 text-gold-ink" aria-hidden /><a href={`mailto:${c.email}`} className="font-semibold">{c.email}</a></p>
+              <p className="flex items-start gap-3"><MapPin className="mt-0.5 h-5 w-5 text-gold-ink" aria-hidden />{c.address}</p>
+              <p className="text-sm text-ink-muted">Hours: {c.hours || '[Mon–Sat, 10:00–19:00 IST]'}</p>
+            </div>
+            <ContactForm />
+          </div>
+        </Container>
+      );
+    case 'faqs':
+      return (
+        <Prose title="Frequently asked questions">
+          <div className="flex flex-col gap-2">
+            {FAQS.map(([q, a], i) => (
+              <div key={q} className="rounded-xl border border-line bg-white">
+                <h2 className="!m-0 !text-base"><button type="button" className="flex w-full items-center justify-between gap-3 p-4 text-left font-semibold" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>{q}<ChevronDown className={`h-5 w-5 flex-none transition ${open === i ? 'rotate-180' : ''}`} aria-hidden /></button></h2>
+                {open === i && <p className="px-4 pb-4 text-ink-muted">{a}</p>}
+              </div>
+            ))}
+          </div>
+        </Prose>
+      );
+    case 'terms':
+      return (
+        <Prose title="Terms and conditions" updated="[date]">
+          {TEMPLATE_NOTE}
+          <h2>1. The service</h2><p>THE DIVINE 9 CARS (“we”) operates an online marketplace where independent sellers list used cars and buyers contact them. Unless stated otherwise, we are not a party to the sale between buyer and seller.</p>
+          <h2>2. Accounts</h2><p>You must provide accurate information and keep your password secure. You are responsible for activity on your account.</p>
+          <h2>3. Listings</h2><p>Sellers must own the vehicle or be authorised to sell it, and must describe it accurately. We may review, edit for formatting, reject or remove any listing.</p>
+          <h2>4. Estimates</h2><p>Valuations and EMI figures are indicative and do not constitute an offer, advice or loan approval. Loans are subject to lender terms.</p>
+          <h2>5. Prohibited use</h2><p>No fraudulent, misleading, stolen-vehicle or spam listings; no scraping or misuse of other users' contact details.</p>
+          <h2>6. Liability</h2><p>Buyers should inspect vehicles and verify documents before paying. To the extent permitted by law, we are not liable for transactions between users.</p>
+          <h2>7. Governing law</h2><p>These terms are governed by the laws of India. Courts at [City] have jurisdiction.</p>
+        </Prose>
+      );
+    case 'privacy':
+      return (
+        <Prose title="Privacy policy" updated="[date]">
+          {TEMPLATE_NOTE}
+          <h2>What we collect</h2><ul><li>Account details: name, email, phone, city.</li><li>Listing details and photos you upload.</li><li>Enquiries you send or receive.</li></ul>
+          <h2>How we use it</h2><p>To run the marketplace, review listings, connect buyers and sellers, and respond to enquiries. Your phone number is shown to a buyer only after they enquire about your car. Registration numbers are visible only to you and our review team.</p>
+          <h2>Storage and security</h2><p>Data is stored with our hosting provider (Supabase) with access rules that limit each user to their own records.</p>
+          <h2>Your rights</h2><p>You can edit your profile, delete listings, or delete your account from Account Settings. Contact {BRAND.email} for any request under applicable Indian data-protection law.</p>
+        </Prose>
+      );
+    case 'refund':
+      return (
+        <Prose title="Refund policy" updated="[date]">
+          {TEMPLATE_NOTE}
+          <p>Listing a car and sending enquiries are currently free, so no payments are collected for those services.</p>
+          <p>Car purchases are made directly between buyer and seller; any refund is a matter between them. For car parts, prices and availability are confirmed by our team before any payment; [add your returns window and conditions here once parts sales go live].</p>
+        </Prose>
+      );
+    case 'delete-account':
+      return (
+        <Prose title="Delete your THE DIVINE 9 CARS account">
+          <p>You can delete your account and data from the website or the Divine 9 Cars app at any time.</p>
+          <h2>How to delete</h2>
+          <ol><li>Sign in at divine9cars.com or in the app.</li><li>Open <strong>Account › Account Settings</strong>.</li><li>Tap <strong>Delete my account</strong> and confirm.</li></ol>
+          <p>Can't sign in? Email {c.email || BRAND.email} from the email address on your account and ask us to delete it. We reply within 7 days.</p>
+          <h2>What is deleted</h2>
+          <p>Your profile (name, email, phone, city), your car listings and their photos and reports, favourites and saved searches are deleted straight away.</p>
+          <h2>What we may keep</h2>
+          <p>Enquiries you sent to other sellers may stay in their inbox. Records we must keep by law are kept only as long as required.</p>
+        </Prose>
+      );
+    default:
+      return (
+        <Container className="flex flex-col items-center gap-4 py-24 text-center">
+          <p className="text-6xl font-extrabold text-navy">404</p>
+          <h1 className="text-2xl font-bold">We couldn't find that page</h1>
+          <p className="text-ink-muted">The car may have been sold or the link may be wrong.</p>
+          <div className="flex gap-3"><ButtonLink to="/cars">Browse cars</ButtonLink><Link to="/" className="inline-flex h-11 items-center px-4 font-semibold text-link">Go home</Link></div>
+        </Container>
+      );
+  }
+}

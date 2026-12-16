@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "THE DIVINE 9 CARS",
+  "short_name": "Divine 9 Cars",
+  "description": "Buy and sell luxury cars across India. Car reports, test drives, compare cars and EMI calculator.",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1E2D5C",
+  "theme_color": "#22346F",
+  "lang": "en-IN",
+  "categories": ["shopping", "auto & vehicles", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Buy a car", "url": "/cars", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Sell your car", "url": "/sell", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "New cars", "url": "/new-cars", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
