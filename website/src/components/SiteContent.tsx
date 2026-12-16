@@ -12,7 +12,8 @@ import type { Banner, PriceCategory, Promo } from '@/lib/types';
 export function useContact() {
   const s = useSiteSettings();
   return {
-    phone: s.contact_phone || BRAND.phone,
+    // Empty in Admin › Website = hidden everywhere (placeholders like "[Business phone]" never show).
+    phone: [s.contact_phone, BRAND.phone].find((v) => !!v && !/^\[.*\]$/.test(v.trim())) ?? '',
     email: s.contact_email || BRAND.email,
     address: s.contact_address || BRAND.address,
     whatsapp: s.contact_whatsapp,

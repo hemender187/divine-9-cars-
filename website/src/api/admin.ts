@@ -153,7 +153,7 @@ export async function adminUsers(body: { action: 'suspend' | 'reactivate' | 'del
 }
 
 // ---------------- Enquiries ----------------
-export async function listEnquiriesAdmin(f: { q?: string; status?: EnquiryStatus | ''; kind?: 'car' | 'parts' | ''; page?: number }) {
+export async function listEnquiriesAdmin(f: { q?: string; status?: EnquiryStatus | ''; kind?: 'car' | 'parts' | 'contact' | ''; page?: number }) {
   const page = Math.max(1, f.page ?? 1);
   let q = sb().from('enquiries').select('*, cars(id, make, model, year, seller_id, seller_name, price)', { count: 'exact' });
   if (f.status) q = q.eq('status', f.status);

@@ -272,7 +272,7 @@ function StickyCarBar({ car }: { car: Car }) {
           <p className="text-lg font-extrabold leading-6 text-navy">{formatPrice(car.price)}</p>
         </div>
         {c.whatsapp && <a href={`${waHref(c.whatsapp)}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" aria-label="Ask on WhatsApp" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-3 font-semibold text-[#073B1D] sm:px-4"><MessageCircle className="h-5 w-5" aria-hidden /><span className="hidden sm:inline">WhatsApp</span></a>}
-        <a href={telHref(c.phone)} aria-label="Call us" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-3 font-semibold sm:px-4"><Phone className="h-5 w-5" aria-hidden /><span className="hidden sm:inline">Call</span></a>
+        {c.phone && <a href={telHref(c.phone)} aria-label="Call us" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong px-3 font-semibold sm:px-4"><Phone className="h-5 w-5" aria-hidden /><span className="hidden sm:inline">Call</span></a>}
         {!car.is_demo && <button type="button" onClick={toTestDrive} className="shine inline-flex h-11 items-center gap-2 rounded-xl bg-navy px-3 font-semibold text-white sm:px-4"><CalendarCheck className="h-5 w-5" aria-hidden /><span className="hidden md:inline">Book test drive</span><span className="md:hidden">Test drive</span></button>}
       </Container>
     </div>

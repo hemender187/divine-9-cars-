@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { sendContactMessage } from '@/api/misc';
+import { friendlyError } from '@/lib/supabase';
 import { Alert, Button, ButtonLink, Container, Input, Textarea, useSeo } from '@/components/ui';
 import { BRAND } from '@/lib/constants';
 import { useContact } from '@/components/SiteContent';
@@ -32,23 +34,45 @@ const FAQS: [string, string][] = [
 ];
 
 function ContactForm() {
-  const contact = useContact();
+  const [f, setF] = useState({ name: '', phone: '', email: '', message: '' });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    // No contact inbox is connected: open the user's email app with the message pre-filled.
-    const fd = new FormData(e.currentTarget as HTMLFormElement);
-    const body = `Name: ${fd.get('name')}\nPhone: ${fd.get('phone')}\n\n${fd.get('message')}`;
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent('Website enquiry')}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+  const [err, setErr] = useState('');
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setErr('');
+    const errs: Record<string, string> = {};
+    if (f.name.trim().length < 2) errs.name = 'Enter your name';
+    const phone = f.phone.replace(/[\s-]/g, '');
+    if (!/^\+?[0-9]{10,13}$/.test(phone)) errs.phone = 'Enter a valid mobile number';
+    if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) errs.email = 'Enter a valid email or leave it empty';
+    if (f.message.trim().length < 5) errs.message = 'Write a short message';
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setBusy(true);
+    try {
+      await sendContactMessage({ name: f.name.trim(), phone, email: f.email.trim() || undefined, message: f.message.trim().slice(0, 2000) });
+      setSent(true); setF({ name: '', phone: '', email: '', message: '' });
+    } catch (e2) { setErr(friendlyError(e2)); } finally { setBusy(false); }
+  }
+  if (sent) {
+    return (
+      <div className="flex flex-col items-center gap-3 rounded-card border border-line bg-white p-8 text-center" role="status">
+        <CheckCircle2 className="h-12 w-12 text-success" aria-hidden />
+        <h2 className="text-xl font-bold">Message sent</h2>
+        <p className="text-ink-muted">Thank you! Our team will contact you shortly.</p>
+        <Button variant="outline" onClick={() => setSent(false)}>Send another message</Button>
+      </div>
+    );
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 rounded-card border border-line bg-white p-6">
-      <Input name="name" label="Name" required minLength={2} />
-      <Input name="phone" label="Phone" type="tel" required pattern="[0-9+ ]{10,15}" />
-      <Textarea name="message" label="Message" required minLength={10} rows={5} />
-      <Button type="submit">Send message</Button>
-      {sent && <p className="text-sm text-ink-muted">Your email app should have opened with your message. If it didn't, write to {contact.email}.</p>}
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4 rounded-card border border-line bg-white p-6">
+      <Input label="Name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} error={errors.name} autoComplete="name" />
+      <Input label="Mobile number" required type="tel" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} error={errors.phone} autoComplete="tel" />
+      <Input label="Email (optional)" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} error={errors.email} autoComplete="email" />
+      <Textarea label="Message" required rows={5} maxLength={2000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} error={errors.message} />
+      {err && <Alert kind="error">{err}</Alert>}
+      <Button type="submit" loading={busy}>Send message</Button>
     </form>
   );
 }
@@ -77,11 +101,11 @@ export default function Static({ page }: { page: Page }) {
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Contact us</h1>
           <div className="mt-8 grid gap-8 md:grid-cols-2">
             <div className="flex flex-col gap-4">
-              <p className="flex items-center gap-3"><Phone className="h-5 w-5 text-gold-ink" aria-hidden /><a href={telHref(c.phone)} className="font-semibold">{c.phone}</a></p>
+              {c.phone && <p className="flex items-center gap-3"><Phone className="h-5 w-5 text-gold-ink" aria-hidden /><a href={telHref(c.phone)} className="font-semibold">{c.phone}</a></p>}
               {c.whatsapp && <p className="flex items-center gap-3"><MessageCircle className="h-5 w-5 text-gold-ink" aria-hidden /><a href={waHref(c.whatsapp)} target="_blank" rel="noreferrer" className="font-semibold">WhatsApp {c.whatsapp}</a></p>}
               <p className="flex items-center gap-3"><Mail className="h-5 w-5 text-gold-ink" aria-hidden /><a href={`mailto:${c.email}`} className="font-semibold">{c.email}</a></p>
               <p className="flex items-start gap-3"><MapPin className="mt-0.5 h-5 w-5 text-gold-ink" aria-hidden />{c.address}</p>
-              <p className="text-sm text-ink-muted">Hours: {c.hours || '[Mon–Sat, 10:00–19:00 IST]'}</p>
+              {c.hours && <p className="text-sm text-ink-muted">Hours: {c.hours}</p>}
             </div>
             <ContactForm />
           </div>

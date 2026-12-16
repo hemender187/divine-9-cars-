@@ -101,7 +101,7 @@ export default function Auth({ mode }: { mode: Mode }) {
         if (!em.success) { setErrors({ email: 'Enter a valid email' }); return; }
         await sendPasswordReset(em.data);
         setSentTo(em.data); setCooldown(60);
-        setMsg({ kind: 'success', text: `If an account exists for ${em.data}, we've emailed a reset link and a 6-digit code. Check Inbox and Spam.` });
+        setMsg({ kind: 'success', text: `If an account exists for ${em.data}, we've emailed a reset link and a code. Check Inbox and Spam.` });
       } else {
         const r = signUpSchema.innerType().pick({ password: true }).safeParse(form);
         if (!r.success) { setErrors(fieldErrors(r.error)); return; }
@@ -124,7 +124,7 @@ export default function Auth({ mode }: { mode: Mode }) {
         <Logo className="mb-6" />
         <h1 className="text-2xl font-bold">{titles[mode]}</h1>
         {mode === 'signup' && <p className="mt-1 text-sm text-ink-muted">Buy, sell and save cars with one account.</p>}
-        {mode === 'forgot' && <p className="mt-1 text-sm text-ink-muted">Enter your email and we'll send you a reset link and a 6-digit code.</p>}
+        {mode === 'forgot' && <p className="mt-1 text-sm text-ink-muted">Enter your email and we'll send you a reset link and a code.</p>}
 
         {mode === 'login' && (
           <div className="mt-5 grid grid-cols-2 rounded-xl bg-surface-sunken p-1 text-sm font-semibold" role="tablist">
@@ -151,7 +151,7 @@ export default function Auth({ mode }: { mode: Mode }) {
             {mode === 'login' && <Link to="/forgot-password" className="-mt-2 self-end text-sm font-semibold text-link">Forgot password?</Link>}
             {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
             <Button type="submit" size="lg" loading={busy} disabled={mode === 'forgot' && cooldown > 0}>{mode === 'forgot' && cooldown > 0 ? `Send again in ${cooldown}s` : { login: 'Sign in', signup: 'Create account', forgot: sentTo ? 'Send again' : 'Send reset link', reset: 'Update password' }[mode]}</Button>
-            {mode === 'forgot' && sentTo && <Link to={`/reset-password?email=${encodeURIComponent(sentTo)}`} className="text-center text-sm font-semibold text-link">I have the 6-digit code →</Link>}
+            {mode === 'forgot' && sentTo && <Link to={`/reset-password?email=${encodeURIComponent(sentTo)}`} className="text-center text-sm font-semibold text-link">I have the code →</Link>}
           </form>
         )}
 

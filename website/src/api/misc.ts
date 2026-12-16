@@ -46,6 +46,12 @@ export async function sendCarEnquiry(input: { car_id: string; name: string; phon
   if (error) throw error;
 }
 
+/** Contact-us form: saved in Admin › Enquiries and emailed to the business. */
+export async function sendContactMessage(input: { name: string; phone: string; email?: string; message: string }) {
+  const { error } = await requireSupabase().from('enquiries').insert({ kind: 'contact', car_id: null, ...input, email: input.email || null });
+  if (error) throw error;
+}
+
 export async function sendPartsEnquiry(input: { name: string; phone: string; email?: string; message?: string; items: Enquiry['items'] }) {
   const { error } = await requireSupabase().from('enquiries').insert({ kind: 'parts', ...input, email: input.email || null });
   if (error) throw error;

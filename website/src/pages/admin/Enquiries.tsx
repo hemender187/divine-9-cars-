@@ -67,7 +67,7 @@ function Detail({ row, onChanged, onDeleted }: { row: Row; onChanged: (s: Enquir
           <div className="rounded-xl bg-surface p-3 text-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Related listing</p>
             {row.e.cars ? <Link to={`/admin/cars/${row.e.cars.id}`} className="font-semibold text-link">{row.e.cars.year} {row.e.cars.make} {row.e.cars.model}{row.e.cars.price ? ` · ${formatPrice(row.e.cars.price)}` : ''}</Link>
-              : row.e.kind === 'parts' ? <ul className="mt-1">{row.e.items?.map((it) => <li key={it.part_id}>{it.qty} × {it.name} ({formatINR(it.price)})</li>)}</ul> : <span>Listing removed</span>}
+              : row.e.kind === 'contact' ? <span>Contact form message</span> : row.e.kind === 'parts' ? <ul className="mt-1">{row.e.items?.map((it) => <li key={it.part_id}>{it.qty} × {it.name} ({formatINR(it.price)})</li>)}</ul> : <span>Listing removed</span>}
           </div>
           <div><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Message</p><p className="whitespace-pre-line text-sm">{row.e.message || '—'}</p></div>
         </>
@@ -120,7 +120,7 @@ export default function Enquiries() {
   const [q, setQ] = useState('');
   const dq = useDebounced(q);
   const [status, setStatus] = useState<EnquiryStatus | ''>('');
-  const [kind, setKind] = useState<'car' | 'parts' | ''>('');
+  const [kind, setKind] = useState<'car' | 'parts' | 'contact' | ''>('');
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<Row | null>(null);
   const list = useAsync(async (): Promise<{ rows: Row[]; total: number }> => {
@@ -148,8 +148,8 @@ export default function Enquiries() {
           <FilterSelect label="Status" value={status} onChange={(v) => { setStatus(v as EnquiryStatus | ''); setPage(1); }}>
             <option value="">All statuses</option>{ENQ_STATUS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </FilterSelect>
-          {tab === 'car' && <FilterSelect label="Type" value={kind} onChange={(v) => { setKind(v as 'car' | 'parts' | ''); setPage(1); }}>
-            <option value="">Cars and parts</option><option value="car">Cars only</option><option value="parts">Parts only</option>
+          {tab === 'car' && <FilterSelect label="Type" value={kind} onChange={(v) => { setKind(v as 'car' | 'parts' | 'contact' | ''); setPage(1); }}>
+            <option value="">All enquiries</option><option value="car">Cars only</option><option value="contact">Contact form</option><option value="parts">Parts only</option>
           </FilterSelect>}
         </div>
         {list.error && <Alert kind="error" className="m-4">{list.error}</Alert>}
@@ -163,7 +163,7 @@ export default function Enquiries() {
                 <td className={td}><span className="whitespace-nowrap text-xs">{fmtDate(r.e.created_at)}</span></td>
                 <td className={td}><p className="font-semibold">{r.e.name}</p><p className="text-xs text-ink-muted">{r.e.phone}{r.e.email ? ` · ${r.e.email}` : ''}</p></td>
                 <td className={td}>{r.table === 'enquiries'
-                  ? (r.e.cars ? `${r.e.cars.year} ${r.e.cars.make} ${r.e.cars.model}` : r.e.kind === 'parts' ? <Badge>Parts · {r.e.items?.length ?? 0} items</Badge> : <span className="text-ink-muted">Listing removed</span>)
+                  ? (r.e.cars ? `${r.e.cars.year} ${r.e.cars.make} ${r.e.cars.model}` : r.e.kind === 'parts' ? <Badge>Parts · {r.e.items?.length ?? 0} items</Badge> : r.e.kind === 'contact' ? <Badge>Contact form</Badge> : <span className="text-ink-muted">Listing removed</span>)
                   : `${formatINR(r.e.loan_amount)} · ${r.e.city}`}</td>
                 <td className={td}><StatusSelect id={`st-${r.e.id}`} value={r.e.status} onChange={(s) => quickStatus(r, s)} /></td>
                 <td className={`${td} text-right`}><Button size="sm" variant="outline" onClick={() => setOpen(r)}>Open</Button></td>

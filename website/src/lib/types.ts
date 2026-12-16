@@ -69,7 +69,7 @@ export interface CarPrivate {
 
 export interface Enquiry {
   id: string;
-  kind: 'car' | 'parts';
+  kind: 'car' | 'parts' | 'contact';
   car_id: string | null;
   items: { part_id: string; name: string; qty: number; price: number }[] | null;
   buyer_id: string | null;

@@ -41,7 +41,7 @@ export default function ResetPassword() {
       // Old-style link: supabase-js signs in from the URL hash and fires PASSWORD_RECOVERY.
       setTimeout(() => { if (!done) void supabase!.auth.getSession().then(({ data: s }) => setStage(s.session ? 'new-password' : 'code')); }, 800);
     } else {
-      if (hashErr) setErr('That reset link has already been used or has expired. Enter the 6-digit code from the same email instead, or request a new one.');
+      if (hashErr) setErr('That reset link has already been used or has expired. Enter the code from the same email instead, or request a new one.');
       setStage('code');
     }
     return () => data.subscription.unsubscribe();
@@ -54,7 +54,7 @@ export default function ResetPassword() {
       if (error) throw error;
       setStage('new-password');
     } catch (e) {
-      setErr(/expired|invalid|not found/i.test(friendlyError(e)) ? 'This link has expired or was already used. Enter the 6-digit code from the email, or request a new link.' : friendlyError(e));
+      setErr(/expired|invalid|not found/i.test(friendlyError(e)) ? 'This link has expired or was already used. Enter the code from the email, or request a new link.' : friendlyError(e));
       setStage('code');
     } finally { setBusy(false); }
   }
@@ -64,7 +64,7 @@ export default function ResetPassword() {
     const em = emailSchema.safeParse(email);
     const errs: Record<string, string> = {};
     if (!em.success) errs.email = 'Enter the email you signed up with';
-    if (!/^\d{6}$/.test(code)) errs.code = 'Enter the 6-digit code from the email';
+    if (!/^\d{6,10}$/.test(code)) errs.code = 'Enter the code from the email';
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setBusy(true);
     try {
@@ -115,10 +115,10 @@ export default function ResetPassword() {
           <form onSubmit={verifyCode} noValidate className="flex flex-col gap-4">
             <KeyRound className="h-10 w-10 text-navy" aria-hidden />
             <h1 className="text-2xl font-bold">Enter your reset code</h1>
-            <p className="text-sm text-ink-muted">We emailed you a 6-digit code with your reset link. Enter it below.</p>
+            <p className="text-sm text-ink-muted">We emailed you a code with your reset link. Enter it below.</p>
             {err && <Alert kind="error">{err}</Alert>}
             <Input label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
-            <Input label="6-digit code" required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} error={errors.code} />
+            <Input label="Code from the email" required inputMode="numeric" autoComplete="one-time-code" maxLength={10} hint="Use the code from the newest email — each new email replaces the old code." value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} error={errors.code} />
             <Button type="submit" size="lg" loading={busy}>Verify code</Button>
             <p className="text-center text-sm text-ink-muted">No email? <Link to="/forgot-password" className="font-semibold text-link">Send a new code</Link></p>
           </form>
