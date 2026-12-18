@@ -8,8 +8,8 @@ type Variant = 'primary' | 'accent' | 'outline' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 const btnBase = 'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition duration-200 focus-visible:outline-none focus-visible:shadow-focus disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap';
 const btnVariant: Record<Variant, string> = {
-  primary: 'bg-navy text-white hover:bg-navy-2',
-  accent: 'bg-gold text-navy hover:-translate-y-px hover:shadow-card-hover',
+  primary: 'bg-navy text-white shadow-[0_8px_20px_-10px_rgba(34,52,111,0.7)] hover:-translate-y-px hover:bg-navy-2 hover:shadow-[0_14px_28px_-12px_rgba(34,52,111,0.75)] active:translate-y-0',
+  accent: 'bg-gradient-to-r from-[#F3E9CF] via-[#D9BC78] to-[#B8913F] text-[#0B1433] shadow-[0_10px_24px_-10px_rgba(168,130,60,0.8)] hover:-translate-y-px hover:brightness-105 hover:shadow-[0_16px_30px_-12px_rgba(168,130,60,0.9)] active:translate-y-0',
   outline: 'bg-white text-ink border-[1.5px] border-line-strong hover:border-ink',
   ghost: 'text-ink hover:bg-surface-sunken',
   danger: 'bg-white text-danger border-[1.5px] border-danger/40 hover:bg-danger-soft',
@@ -39,7 +39,7 @@ export function ButtonLink({ variant = 'primary', size = 'md', className, ...res
 type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'gold' | 'navy';
 const toneCls: Record<Tone, string> = {
   neutral: 'bg-surface-sunken text-ink-muted', success: 'bg-success-soft text-success', warning: 'bg-warning-soft text-warning',
-  danger: 'bg-danger-soft text-danger', gold: 'bg-gold-soft text-gold-ink', navy: 'bg-navy text-white',
+  danger: 'bg-danger-soft text-danger', gold: 'bg-gradient-to-r from-[#FBF4E2] to-[#EBD6A4] text-[#5C4314] ring-1 ring-[#D9BC78]/60', navy: 'bg-navy text-white',
 };
 export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
   return <span className={clsx('inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold', toneCls[tone], className)}>{children}</span>;
@@ -168,8 +168,8 @@ export function SectionHeading({ eyebrow, title, action }: { eyebrow?: string; t
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4" data-reveal>
       <div>
-        {eyebrow && <p className="eyebrow-line mb-2 text-xs font-bold uppercase tracking-[0.14em] text-gold-ink">{eyebrow}</p>}
-        <h2 className="text-2xl font-bold tracking-tight sm:text-[28px] sm:leading-9">{title}</h2>
+        {eyebrow && <p className="eyebrow-line mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#A8823C]"><span aria-hidden className="mr-1.5">✦</span>{eyebrow}</p>}
+        <h2 className="text-[26px] font-extrabold tracking-tight sm:text-[34px] sm:leading-[1.15]">{title}</h2>
       </div>
       {action}
     </div>

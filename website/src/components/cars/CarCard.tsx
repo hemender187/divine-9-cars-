@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Scale, Heart, MapPin } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Scale, Heart, MapPin } from 'lucide-react';
 import clsx from 'clsx';
 import type { Car } from '@/lib/types';
 import { formatKm, formatPrice, conditionLabel } from '@/lib/format';
@@ -91,6 +91,7 @@ export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
         <CarPhoto car={car} className="transition duration-700 ease-out group-hover:scale-[1.07]" />
         {second && <img src={second} alt="" loading="lazy" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100" />}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" aria-hidden />
+        <span aria-hidden className="pointer-events-none absolute bottom-3 right-3 inline-flex translate-y-3 items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-navy opacity-0 shadow-card transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">View details <ArrowRight className="h-3.5 w-3.5" /></span>
         {(car.car_images?.length ?? 0) > 1 && <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur">{car.car_images!.length} photos</span>}
         <div className="absolute left-3 top-3 flex gap-1.5">
           {car.is_demo && <Badge tone="warning">Demo listing</Badge>}
@@ -109,12 +110,14 @@ export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
           <Link to={`/cars/${car.id}`} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:underline">{title}</Link>
         </h3>
         {car.variant && <p className="mt-0.5 truncate text-sm text-ink-muted">{car.variant}</p>}
-        <p className="mt-3 rounded-lg bg-surface-sunken px-2.5 py-2 text-[13px] text-ink-muted">
-          {[formatKm(car.km), car.fuel, car.transmission, conditionLabel(car)].join(' · ')}
-        </p>
+        <ul className="mt-3 flex flex-wrap gap-1.5 text-[12px] font-medium text-ink-muted">
+          {[formatKm(car.km), car.fuel, car.transmission, conditionLabel(car)].filter(Boolean).map((t) => (
+            <li key={t} className="rounded-full border border-line bg-surface px-2.5 py-1 transition-colors duration-300 group-hover:border-[#D9BC78]/50 group-hover:bg-[#FBF6EA]">{t}</li>
+          ))}
+        </ul>
         <div className="mt-4 flex items-end justify-between gap-2">
           <div>
-            <p className="text-[22px] font-extrabold leading-7">{formatPrice(car.price)}</p>
+            <p className="bg-gradient-to-r from-navy to-[#3F5AB0] bg-clip-text text-[22px] font-extrabold leading-7 text-transparent">{formatPrice(car.price)}</p>
             <p className="flex items-center gap-1 text-[13px] text-ink-muted"><MapPin className="h-3.5 w-3.5" aria-hidden />{car.city}</p>
           </div>
           <CompareToggle id={car.id} />

@@ -185,7 +185,7 @@ export default function Home() {
             <HeroSearch />
             <div className="flex flex-wrap gap-3">
               <ButtonLink to="/cars" variant="outline" size="lg" className="shine border-transparent">Buy a Car</ButtonLink>
-              <ButtonLink to="/sell" variant="accent" size="lg" className="shine !bg-gradient-to-r !from-[#F3E9CF] !via-[#D9BC78] !to-[#A8823C] !text-[#0B1433]">Sell Your Car</ButtonLink>
+              <ButtonLink to="/sell" variant="accent" size="lg" className="shine">Sell Your Car</ButtonLink>
             </div>
           </div>
           {!site.heroVideo && <div className="relative hidden lg:block">
@@ -241,8 +241,8 @@ export default function Home() {
         <SectionHeading eyebrow="Browse by body type" title="What are you driving next?" />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {BODY_TYPES.map((b) => (
-            <Link key={b.slug} to={`/body/${b.slug}`} data-reveal style={{ ['--reveal-delay' as string]: `${BODY_TYPES.indexOf(b) * 70}ms` }} className="group flex flex-col gap-3 rounded-card border border-line bg-white p-4 transition duration-500 hover:-translate-y-1.5 hover:border-navy/20 hover:shadow-card-hover">
-              <div className="flex h-20 items-center justify-center rounded-xl bg-surface-sunken text-navy-2 transition duration-500 group-hover:bg-navy group-hover:text-white [&_svg]:transition-transform [&_svg]:duration-700 group-hover:[&_svg]:translate-x-2"><BodyTypeIcon type={b.slug} className="w-28" /></div>
+            <Link key={b.slug} to={`/body/${b.slug}`} data-reveal style={{ ['--reveal-delay' as string]: `${BODY_TYPES.indexOf(b) * 70}ms` }} className="group flex flex-col gap-3 rounded-card border border-line bg-white p-4 transition duration-500 hover:-translate-y-1.5 hover:border-[#D9BC78]/70 hover:shadow-[0_24px_44px_-18px_rgba(34,52,111,0.45)]">
+              <div className="flex h-20 items-center justify-center rounded-xl bg-surface-sunken text-navy-2 transition duration-500 group-hover:bg-gradient-to-br group-hover:from-[#0B1433] group-hover:to-navy group-hover:text-[#F3D98B] [&_svg]:transition-transform [&_svg]:duration-700 group-hover:[&_svg]:translate-x-2"><BodyTypeIcon type={b.slug} className="w-28" /></div>
               <span className="font-semibold">{b.name}</span>
               <span className="-mt-2 text-[13px] text-ink-muted">{b.hint}</span>
             </Link>
@@ -281,7 +281,7 @@ export default function Home() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link to="/valuation" className={buttonClass('outline', 'lg', '!border-[#D9BC78]/60 !bg-transparent !text-white hover:!border-[#D9BC78]')}>Get valuation</Link>
-            <ButtonLink to="/sell" variant="accent" size="lg" className="shine !bg-gradient-to-r !from-[#F3E9CF] !via-[#D9BC78] !to-[#A8823C] !text-[#0B1433]">Sell your car</ButtonLink>
+            <ButtonLink to="/sell" variant="accent" size="lg" className="shine">Sell your car</ButtonLink>
           </div>
         </div>
         </div>
@@ -323,7 +323,7 @@ export default function Home() {
             {[
               [ShieldCheck, 'Detailed car reports', 'Papers, tyres and a full condition checklist for every listed car, as a PDF report.'],
               [IndianRupee, 'Clear pricing', 'Prices shown in Lakh with full figures. No fees for buyers, free listing for sellers.'],
-              [Calculator, 'Finance made simple', 'Plan your EMI on every car and apply for car finance in minutes.'],
+              [Calculator, 'Finance made simple', 'Plan your monthly EMI on every car with our built-in calculator.'],
               [Wrench, 'Compare & test drive', 'Compare up to 3 cars side by side and book a free test drive in a few taps.'],
             ].map(([Icon, title, body], i) => {
               const I = Icon as typeof Search;

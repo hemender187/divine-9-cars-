@@ -67,6 +67,8 @@ html, body { overflow-x: clip; }
   .gold-border { position: relative; isolation: isolate; }
   .gold-border::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, #D9BC78 75%, #fff2c4 80%, #D9BC78 85%, transparent 100%); animation: spinBorder 5s linear infinite; }
   .fairy-bulb { animation: twinkle 1.6s ease-in-out infinite; }
+  .nav-link::after { content: ''; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 2px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #A8823C, #F3D98B, #A8823C); transform: scaleX(0); transition: transform 0.35s cubic-bezier(.2,.8,.2,1); }
+  .nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
   .page-enter { animation: pageEnter .45s ease-out both; }
   .road-line { stroke-dasharray: 40 18; animation: road 1.2s linear infinite; }
 }
@@ -89,4 +91,13 @@ html, body { overflow-x: clip; }
   [data-reveal], .hero-rise > * { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
   .fairy-bulb, .gold-shimmer, .gold-border::before, .shimmer, .wa-ring::before, .page-enter, .ken-burns, .float-slow, .glow-orb, .marquee-track, .road-line { animation: none !important; }
   .shine::after { display: none; }
+}
+
+/* Luxury touches: gold text selection and slim navy/gold scrollbar */
+::selection { background: #D9BC78; color: #0B1433; }
+@media (hover: hover) and (pointer: fine) {
+  html { scrollbar-width: thin; scrollbar-color: #A8823C #EEF1F8; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #EEF1F8; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(#D9BC78, #A8823C); border-radius: 10px; border: 2px solid #EEF1F8; }
 }

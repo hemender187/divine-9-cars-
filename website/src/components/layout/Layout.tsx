@@ -122,7 +122,7 @@ function Header() {
         <HeaderSearch className="hidden flex-1 lg:flex" glass={glass} />
         <nav aria-label="Main" className="hidden items-center xl:flex">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} className={({ isActive }) => clsx('rounded-lg px-3 py-2 text-sm font-semibold transition', glass ? 'text-white hover:bg-white/10' : 'hover:bg-surface-sunken', isActive ? clsx(!glass && 'text-navy', 'underline decoration-gold decoration-2 underline-offset-8') : !glass && 'text-ink')}>{n.label}</NavLink>
+            <NavLink key={n.to} to={n.to} className={({ isActive }) => clsx('nav-link relative rounded-lg px-3 py-2 text-sm font-semibold transition', glass ? 'text-white hover:bg-white/10' : 'hover:bg-surface-sunken', isActive ? clsx(!glass && 'text-navy', 'is-active') : !glass && 'text-ink')}>{n.label}</NavLink>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
@@ -193,10 +193,10 @@ function Footer() {
       <span className="glow-orb -z-10 h-72 w-72 bg-[#3F5AB0] right-[-6rem] bottom-[-8rem] opacity-30 [animation-delay:-8s]" aria-hidden />
       {/* Call-to-action band */}
       <Container className="pt-14">
-        <div data-reveal className="flex flex-wrap items-center justify-between gap-6 rounded-card border border-white/10 bg-gradient-to-r from-[#16255E] via-[#1E2D5C] to-[#2A4392] p-8 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)] sm:p-10">
+        <div data-reveal className="gold-border rounded-card p-[2px] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]"><div className="relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-[18px] bg-gradient-to-r from-[#16255E] via-[#1E2D5C] to-[#2A4392] p-8 sm:p-10"><GoldDust density={25} className="-z-[5]" />
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9FB2F0]">Find your drive. Make your move.</p>
-            <h2 className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">Ready for your next luxury car?</h2>
+            <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl"><span className="gold-shimmer">Ready for your next luxury car?</span></h2>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link to="/cars" className={clsx(buttonClass('outline', 'lg'), 'shine border-transparent')}>Browse cars</Link>
@@ -204,7 +204,7 @@ function Footer() {
               ? <a href={waHref(c.whatsapp)} target="_blank" rel="noreferrer" className={clsx(buttonClass('primary', 'lg'), 'shine !bg-[#25D366] !text-[#073B1D] hover:!bg-[#2EE06F]')}><MessageCircle className="h-5 w-5" aria-hidden />Chat on WhatsApp</a>
               : <Link to="/sell" className={clsx(buttonClass('accent', 'lg'), 'shine')}>Sell your car</Link>}
           </div>
-        </div>
+        </div></div>
       </Container>
 
       <Container className="flex flex-col gap-10 py-14">
@@ -280,7 +280,7 @@ export function Toasts() {
 
 import { BottomNav, CompareTray, InstallBanner } from './AppShell';
 import { useCompare } from '@/lib/localLists';
-import { FairyLights, FestiveBar, SantaHat, ScrollProgress, Snowfall, isFestiveSeason } from '@/components/effects';
+import { FairyLights, FestiveBar, GoldDust, SantaHat, ScrollProgress, Snowfall, isFestiveSeason } from '@/components/effects';
 const FESTIVE = isFestiveSeason();
 
 import { useScrollReveal } from '@/lib/useScrollReveal';
