@@ -42,6 +42,7 @@ const PROFILE: [string, ReactNode][] = [
   ['Business category', 'Pre-Owned Automobile Marketplace & Direct Trading'],
   ['Website', <a key="w" href="https://www.divine9cars.com" className="font-semibold text-link">www.divine9cars.com</a>],
 ];
+const BRANDS_WORKED = ['Mercedes-Benz', 'BMW', 'Jaguar Land Rover', 'Toyota', 'Honda', 'Maruti Suzuki', 'Cars24 Elite'];
 
 function AboutPage() {
   useSeo('About us', 'THE DIVINE 9 CARS — a trusted pre-owned automobile marketplace founded by Hemender Kumar, with 20+ years of automotive experience.');
@@ -67,6 +68,9 @@ function AboutPage() {
               <p>Having worked with leading automotive organisations including Mercedes-Benz, BMW, Jaguar Land Rover, Toyota, Honda, Maruti Suzuki and Cars24 Elite, the founder brings practical expertise in vehicle procurement, valuation, sales, partnerships and dealership operations.</p>
               <p>The Divine 9 Cars operates through two complementary business models: connecting buyers and sellers through its marketplace platform and directly purchasing and selling pre-owned vehicles.</p>
               <p>Our aim is to simplify car transactions by combining professional automotive expertise with transparency, convenience and customer confidence.</p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {BRANDS_WORKED.map((b) => <span key={b} className="rounded-full border border-line-strong bg-white px-3 py-1 text-sm font-semibold text-navy">{b}</span>)}
             </div>
           </section>
 
