@@ -6,6 +6,7 @@ import { formatKm, formatPrice, conditionLabel } from '@/lib/format';
 import { Badge } from '../ui';
 import { useApp } from '@/context/AppContext';
 import { COMPARE_MAX, toggleCompare, useCompare } from '@/lib/localLists';
+import { Tilt } from '@/components/effects';
 
 export function CarSilhouette({ className }: { className?: string }) {
   return (
@@ -82,8 +83,10 @@ export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
   const title = `${car.year} ${car.make} ${car.model}`;
   const second = car.car_images?.[1]?.url;
   return (
-    <article data-reveal style={{ ['--reveal-delay' as string]: `${(index % 4) * 90}ms` }}
-      className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-[transform,box-shadow,border-color] duration-500 ease-out hover:-translate-y-1.5 hover:border-navy/20 hover:shadow-[0_24px_48px_-16px_rgba(34,52,111,0.35)]">
+    <div data-reveal style={{ ['--reveal-delay' as string]: `${(index % 4) * 90}ms` }} className="h-full">
+    <Tilt className="h-full rounded-card">
+    <article
+      className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-[box-shadow,border-color] duration-500 ease-out hover:border-[#D9BC78]/60 hover:shadow-[0_30px_60px_-18px_rgba(34,52,111,0.45)]">
       <div className="relative aspect-[4/3] overflow-hidden">
         <CarPhoto car={car} className="transition duration-700 ease-out group-hover:scale-[1.07]" />
         {second && <img src={second} alt="" loading="lazy" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100" />}
@@ -118,6 +121,8 @@ export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
         </div>
       </div>
     </article>
+    </Tilt>
+    </div>
   );
 }
 

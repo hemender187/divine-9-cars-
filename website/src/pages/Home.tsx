@@ -5,6 +5,7 @@ import { ButtonLink, Chip, Container, SectionHeading, Alert, useSeo, buttonClass
 import { BodyTypeIcon, CarGrid, CarGridSkeleton, CarSilhouette } from '@/components/cars/CarCard';
 import { getCarsByIds, getSiteStats, listFeatured, listRecent } from '@/api/cars';
 import { useRecent } from '@/lib/localLists';
+import { CursorGlow, GoldDust, Tilt, WordStrip } from '@/components/effects';
 import { BODY_TYPES, BUDGETS, POPULAR_MAKES } from '@/lib/constants';
 import { slugify } from '@/lib/format';
 import { friendlyError } from '@/lib/supabase';
@@ -109,7 +110,27 @@ function HeroSearch() {
   );
 }
 
+/** Hero text drifts up and fades slightly as you scroll (desktop, motion allowed). */
+function useHeroParallax() {
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = document.querySelector<HTMLElement>('.hero-parallax'); if (!el) return;
+        const y = Math.min(window.scrollY, 700);
+        el.style.transform = `translate3d(0, ${y * 0.22}px, 0)`;
+        el.style.opacity = String(Math.max(0.25, 1 - y / 900));
+      });
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+  }, []);
+}
+
 export default function Home() {
+  useHeroParallax();
   useSeo('', 'Buy and sell used cars across India with THE DIVINE 9 CARS. Reviewed listings, car valuation, EMI calculator and car parts.');
   const [tab, setTab] = useState<'featured' | 'recent'>('featured');
   const [cars, setCars] = useState<Car[] | null>(null);
@@ -150,19 +171,21 @@ export default function Home() {
         {!site.heroVideo && <span className="glow-orb -z-10 h-72 w-72 bg-[#4A60B0] right-[-4rem] bottom-[-6rem] [animation-delay:-6s]" aria-hidden />}
         {!site.heroVideo && <div className="absolute inset-0 -z-10 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" aria-hidden />}
 
-        <Container className={`relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 pb-14 pt-14 md:pb-16 md:pt-20 ${site.heroVideo ? 'lg:min-h-[560px] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]'}`}>
+        <GoldDust className="-z-[6]" />
+        <CursorGlow />
+        <Container className={`hero-parallax relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 pb-14 pt-14 md:pb-16 md:pt-20 ${site.heroVideo ? 'lg:min-h-[560px] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]'}`}>
           <div className="flex min-w-0 flex-col gap-5">
             <p className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-[#C9CED6] backdrop-blur">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#D9BC78]" aria-hidden />Find Your Drive. Make Your Move.
             </p>
             <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-[56px] sm:leading-[62px]">
-              <span className="bg-gradient-to-r from-white via-[#F3E9CF] to-[#D9BC78] bg-clip-text text-transparent">{site.heroTitle || 'Your Next Car Is Just Around the Corner'}</span>
+              <span className="gold-shimmer">{site.heroTitle || 'Your Next Car Is Just Around the Corner'}</span>
             </h1>
             <p className="max-w-lg text-lg leading-7 text-[#C9D2E3]">{site.heroSubtitle || 'Browse reviewed used cars from sellers across India, or list your own car in minutes and reach serious buyers.'}</p>
             <HeroSearch />
             <div className="flex flex-wrap gap-3">
               <ButtonLink to="/cars" variant="outline" size="lg" className="shine border-transparent">Buy a Car</ButtonLink>
-              <ButtonLink to="/sell" variant="accent" size="lg" className="shine">Sell Your Car</ButtonLink>
+              <ButtonLink to="/sell" variant="accent" size="lg" className="shine !bg-gradient-to-r !from-[#F3E9CF] !via-[#D9BC78] !to-[#A8823C] !text-[#0B1433]">Sell Your Car</ButtonLink>
             </div>
           </div>
           {!site.heroVideo && <div className="relative hidden lg:block">
@@ -244,18 +267,23 @@ export default function Home() {
         )}
       </Container>
 
+      <WordStrip words={['Trust', 'Transparency', 'Value', 'Pre-owned luxury']} />
+
       {/* Sell banner */}
       <Container className="pt-16">
-        <div data-reveal="zoom" className="relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-card bg-gradient-to-br from-[#0B1433] via-navy to-navy-2 p-8 text-white sm:p-10">
+        <div data-reveal="zoom" className="gold-border rounded-card p-[2px]">
+        <div className="relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-[18px] bg-gradient-to-br from-[#0B1433] via-navy to-navy-2 p-8 text-white sm:p-10">
+          <GoldDust density={30} className="-z-[5] opacity-70" />
           <span className="glow-orb -z-10 h-64 w-64 bg-[#3F5AB0] right-[-4rem] top-[-6rem]" aria-hidden />
           <div className="max-w-xl">
             <h2 className="text-2xl font-bold sm:text-[28px]">Selling? List your car yourself.</h2>
-            <p className="mt-2 text-[#D6DEE8]">A few short steps and up to 12 photos. Your car goes live straight away, with a free PDF car report.</p>
+            <p className="mt-2 text-[#D6DEE8]">A few short steps with guided photos. Your car goes live straight away, with a free PDF car report.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link to="/valuation" className={buttonClass('outline', 'lg', 'border-[#5B7593] bg-transparent text-white hover:border-white')}>Get valuation</Link>
-            <ButtonLink to="/sell" variant="accent" size="lg">Sell your car</ButtonLink>
+            <Link to="/valuation" className={buttonClass('outline', 'lg', '!border-[#D9BC78]/60 !bg-transparent !text-white hover:!border-[#D9BC78]')}>Get valuation</Link>
+            <ButtonLink to="/sell" variant="accent" size="lg" className="shine !bg-gradient-to-r !from-[#F3E9CF] !via-[#D9BC78] !to-[#A8823C] !text-[#0B1433]">Sell your car</ButtonLink>
           </div>
+        </div>
         </div>
       </Container>
 
@@ -265,9 +293,9 @@ export default function Home() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             [FileSearch, 'Search & shortlist', 'Filter by brand, budget, body type and city. Save favourites to compare later.'],
-            [BadgeCheck, 'Check the details', 'Photos, specifications, ownership and registration info on every approved listing.'],
+            [BadgeCheck, 'Check the details', 'Photos, specifications, ownership, registration and a full car report on listed cars.'],
             [Handshake, 'Talk to the seller', 'Send an enquiry; the seller gets your details and you can see their number.'],
-            [Upload, 'Sell in six steps', 'Create an account, list your car with photos, and go live after admin review.'],
+            [Upload, 'Sell in minutes', 'Create an account, add your car with guided photos, and go live straight away.'],
           ].map(([Icon, title, body], i) => {
             const I = Icon as typeof Search;
             return (
@@ -283,6 +311,7 @@ export default function Home() {
 
       {/* Why us */}
       <section className="relative isolate -mb-20 mt-20 overflow-hidden bg-[#0B1433] py-16 text-white">
+        <GoldDust density={40} className="-z-[5]" />
         <span className="glow-orb -z-10 h-80 w-80 bg-[#2A4392] right-[-6rem] top-[-6rem]" aria-hidden />
         <Container>
           <div data-reveal className="mb-10 max-w-2xl">
@@ -299,11 +328,14 @@ export default function Home() {
             ].map(([Icon, title, body], i) => {
               const I = Icon as typeof Search;
               return (
-                <div key={i} data-reveal style={{ ['--reveal-delay' as string]: `${i * 110}ms` }}
-                  className="group rounded-card border border-white/10 bg-white/[0.04] p-6 backdrop-blur transition duration-500 hover:-translate-y-1.5 hover:border-white/25 hover:bg-white/[0.08]">
+                <div key={i} data-reveal style={{ ['--reveal-delay' as string]: `${i * 110}ms` }} className="h-full">
+                <Tilt className="h-full rounded-card" max={9}>
+                <div className="group h-full rounded-card border border-white/10 bg-white/[0.04] p-6 backdrop-blur transition duration-500 hover:border-[#D9BC78]/50 hover:bg-white/[0.08]">
                   <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-[#3F5AB0] to-[#22346F] text-white shadow-[0_10px_24px_-8px_rgba(63,90,176,0.8)] transition duration-500 group-hover:rotate-6 group-hover:scale-110"><I className="h-5 w-5" aria-hidden /></span>
                   <h3 className="mt-5 text-lg font-semibold">{title as string}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#AEB8CF]">{body as string}</p>
+                </div>
+                </Tilt>
                 </div>
               );
             })}

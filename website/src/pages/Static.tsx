@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { sendContactMessage } from '@/api/misc';
+import { CursorGlow, GoldDust } from '@/components/effects';
 import { friendlyError } from '@/lib/supabase';
 import { Alert, Button, ButtonLink, Container, Input, Textarea, useSeo } from '@/components/ui';
 import { BRAND } from '@/lib/constants';
@@ -50,9 +51,11 @@ function AboutPage() {
     <div>
       <section className="relative isolate overflow-hidden bg-[#0B1433] py-16 text-white sm:py-20">
         <span className="glow-orb -z-10 h-80 w-80 bg-[#2A4392] right-[-6rem] top-[-6rem]" aria-hidden />
+        <GoldDust className="-z-[5]" density={50} />
+        <CursorGlow />
         <Container className="max-w-4xl">
           <p className="eyebrow-line is-visible text-xs font-bold uppercase tracking-[0.16em] text-[#D9BC78]">About us</p>
-          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">THE DIVINE 9 CARS</h1>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-6xl"><span className="gold-shimmer">THE DIVINE 9 CARS</span></h1>
           <p className="mt-4 text-2xl font-semibold text-[#E8D9A8]">Trust. Transparency. Value.</p>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[#C9D2E3]">A trusted, customer-focused pre-owned automobile marketplace, built on more than two decades of automotive experience.</p>
         </Container>
@@ -90,10 +93,10 @@ function AboutPage() {
             <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#A8823C]">Trust. Transparency. Value.</p>
           </section>
 
-          <section data-reveal className="rounded-card bg-gradient-to-br from-[#0B1433] to-navy p-8 text-white">
+          <section data-reveal className="gold-border rounded-card p-[2px]"><div className="relative isolate overflow-hidden rounded-[18px] bg-gradient-to-br from-[#0B1433] to-navy p-8 text-white"><GoldDust className="-z-[5]" density={25} />
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D9BC78]">Our promise</p>
             <p className="mt-3 text-xl font-semibold leading-8 sm:text-2xl">Every car deserves the right value, every customer deserves transparency, and every transaction deserves trust.</p>
-          </section>
+          </div></section>
 
           <div className="flex flex-wrap gap-3"><ButtonLink to="/cars">Browse cars</ButtonLink><ButtonLink to="/sell" variant="outline">Sell your car</ButtonLink></div>
         </div>

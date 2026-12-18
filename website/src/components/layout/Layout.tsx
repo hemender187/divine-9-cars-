@@ -279,6 +279,7 @@ export function Toasts() {
 
 import { BottomNav, CompareTray, InstallBanner } from './AppShell';
 import { useCompare } from '@/lib/localLists';
+import { ScrollProgress } from '@/components/effects';
 
 import { useScrollReveal } from '@/lib/useScrollReveal';
 
@@ -305,6 +306,7 @@ export function Layout() {
       <div className="pb-16 lg:pb-0"><Footer /></div>
       <Toasts />
       <CompareTray />
+      <ScrollProgress />
       <WhatsAppFab />
       <BottomNav />
       <InstallBanner />

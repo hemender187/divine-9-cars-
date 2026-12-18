@@ -60,6 +60,12 @@ html, body { overflow-x: clip; }
   .shimmer { background: linear-gradient(100deg, #EEF1F6 30%, #F8F9FC 50%, #EEF1F6 70%); background-size: 220% 100%; animation: shimmer 1.3s linear infinite; }
   /* WhatsApp button pulse ring */
   .wa-ring::before { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: #25D366; opacity: .45; animation: waRing 2.2s ease-out infinite; z-index: -1; }
+  /* Gold shimmer sweeping across text */
+  .gold-shimmer { background-image: linear-gradient(100deg, #ffffff 0%, #F3E9CF 30%, #D9BC78 45%, #fff6d8 50%, #D9BC78 55%, #F3E9CF 70%, #ffffff 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: goldSweep 6s ease-in-out infinite; }
+  .text-outline-gold { color: transparent; -webkit-text-stroke: 1.5px rgba(217,188,120,0.75); }
+  /* Rotating gold border (wrap content in an element with this class) */
+  .gold-border { position: relative; isolation: isolate; }
+  .gold-border::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, #D9BC78 75%, #fff2c4 80%, #D9BC78 85%, transparent 100%); animation: spinBorder 5s linear infinite; }
   .page-enter { animation: pageEnter .45s ease-out both; }
   .road-line { stroke-dasharray: 40 18; animation: road 1.2s linear infinite; }
 }
@@ -71,11 +77,14 @@ html, body { overflow-x: clip; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @keyframes waRing { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(1.7); opacity: 0; } }
+@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes spinBorder { to { --ang: 360deg; } }
+@keyframes goldSweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
 @keyframes pageEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes road { to { stroke-dashoffset: -58; } }
 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal], .hero-rise > * { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
-  .shimmer, .wa-ring::before, .page-enter, .ken-burns, .float-slow, .glow-orb, .marquee-track, .road-line { animation: none !important; }
+  .gold-shimmer, .gold-border::before, .shimmer, .wa-ring::before, .page-enter, .ken-burns, .float-slow, .glow-orb, .marquee-track, .road-line { animation: none !important; }
   .shine::after { display: none; }
 }
