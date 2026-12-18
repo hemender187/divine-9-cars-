@@ -69,7 +69,7 @@ export interface CarPrivate {
 
 export interface Enquiry {
   id: string;
-  kind: 'car' | 'parts' | 'contact';
+  kind: 'car' | 'parts' | 'contact' | 'manual';
   car_id: string | null;
   items: { part_id: string; name: string; qty: number; price: number }[] | null;
   buyer_id: string | null;
@@ -80,7 +80,24 @@ export interface Enquiry {
   status: EnquiryStatus;
   created_at: string;
   cars?: Pick<Car, 'id' | 'make' | 'model' | 'year' | 'seller_id'> | null;
+  // CRM fields (staff only)
+  stage?: LeadStage;
+  temperature?: LeadTemp;
+  source?: LeadSource;
+  next_follow_up?: string | null;
+  assigned_to?: string | null;
+  budget?: number | null;
+  deal_value?: number | null;
+  interested_in?: string | null;
+  city?: string | null;
+  lost_reason?: string | null;
+  closed_at?: string | null;
+  updated_at?: string;
 }
+export type LeadStage = 'new' | 'contacted' | 'interested' | 'test_drive' | 'negotiation' | 'won' | 'lost';
+export type LeadTemp = 'hot' | 'warm' | 'cold';
+export type LeadSource = 'website' | 'walk_in' | 'phone' | 'whatsapp' | 'referral' | 'social' | 'other';
+export type ActivityKind = 'note' | 'call' | 'whatsapp' | 'email' | 'meeting' | 'test_drive' | 'stage';
 
 export interface FinanceEnquiry {
   id: string;
@@ -217,6 +234,7 @@ export interface EnquiryNote {
   finance_enquiry_id: string | null;
   author_id: string | null;
   body: string;
+  kind?: ActivityKind;
   created_at: string;
   profiles?: { full_name: string | null; email: string | null } | null;
 }
