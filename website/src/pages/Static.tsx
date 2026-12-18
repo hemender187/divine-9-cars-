@@ -85,6 +85,11 @@ function AboutPage() {
             </section>
           </div>
 
+          <section data-reveal className="rounded-card border border-line bg-white p-6 text-center">
+            <h2 className="text-lg font-bold text-navy">Our philosophy</h2>
+            <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#A8823C]">Trust. Transparency. Value.</p>
+          </section>
+
           <section data-reveal className="rounded-card bg-gradient-to-br from-[#0B1433] to-navy p-8 text-white">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D9BC78]">Our promise</p>
             <p className="mt-3 text-xl font-semibold leading-8 sm:text-2xl">Every car deserves the right value, every customer deserves transparency, and every transaction deserves trust.</p>
@@ -93,7 +98,7 @@ function AboutPage() {
           <div className="flex flex-wrap gap-3"><ButtonLink to="/cars">Browse cars</ButtonLink><ButtonLink to="/sell" variant="outline">Sell your car</ButtonLink></div>
         </div>
 
-        <aside data-reveal="right" className="h-fit rounded-card border border-line bg-white p-6 shadow-card lg:sticky lg:top-28">
+        <aside data-reveal="right" className="order-first h-fit rounded-card lg:order-none border border-line bg-white p-6 shadow-card lg:sticky lg:top-28">
           <h2 className="text-lg font-bold">Company profile</h2>
           <dl className="mt-4 divide-y divide-line">
             {PROFILE.map(([k, v]) => (
