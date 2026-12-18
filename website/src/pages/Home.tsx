@@ -162,7 +162,6 @@ export default function Home() {
             <HeroSearch />
             <div className="flex flex-wrap gap-3">
               <ButtonLink to="/cars" variant="outline" size="lg" className="shine border-transparent">Buy a Car</ButtonLink>
-              <ButtonLink to="/new-cars" size="lg" className="shine border border-white/25 bg-white/10 text-white backdrop-blur hover:bg-white/20">New Cars</ButtonLink>
               <ButtonLink to="/sell" variant="accent" size="lg" className="shine">Sell Your Car</ButtonLink>
             </div>
           </div>

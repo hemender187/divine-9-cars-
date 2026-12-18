@@ -23,15 +23,91 @@ function Prose({ title, updated, children }: { title: string; updated?: string; 
 const TEMPLATE_NOTE = <Alert kind="warning">Template text — have this reviewed by a qualified lawyer and updated with your registered business details before launch.</Alert>;
 
 const FAQS: [string, string][] = [
-  ['How do I sell my car?', 'Create a free account, choose Sell Car and complete the six steps: car details, registration and usage, price and description, photos, contact details and preview. Your listing goes live after our team approves it.'],
-  ['How long does approval take?', 'Most listings are reviewed within one working day. If something needs fixing we will tell you why in your dashboard, and you can edit and resubmit.'],
+  ['How do I sell my car?', 'Create a free account, choose Sell Car and complete the steps: car details, registration, condition report, price, guided photos and contact details. Your car goes live as soon as you submit, and you can download a PDF car report.'],
+  ['Does my listing need approval?', 'Usually not — your car goes live straight away. Our team may still review, pause or remove a listing that breaks our terms, and will tell you why in your dashboard.'],
   ['Is it free to list?', 'Listing is currently free. If that changes, we will tell you clearly before you submit.'],
   ['How do buyers contact me?', 'Buyers send an enquiry from your listing. You see it under Dashboard › Enquiries with their name and number. Your number is shown only to buyers who have enquired.'],
   ['What are “Demo listings”?', 'Sample cars used to show how the site works before real inventory arrives. They are always badged and cannot be enquired about.'],
   ['How accurate is the car valuation?', 'It is an indicative estimate based on a standard depreciation model, not a live market price or an offer. Condition, service history and local demand all affect the real price.'],
   ['Do you provide car loans?', 'We help you plan with the EMI calculator and can connect you with lenders. Approval, rate and tenure are always subject to the lender\'s terms.'],
-  ['Can I edit or remove my listing?', 'Yes. From your dashboard you can edit, pause, mark as sold or delete any listing. Editing a live listing sends it back for a quick review.'],
+  ['Can I edit or remove my listing?', 'Yes. From your dashboard you can edit, pause, mark as sold or delete any listing. Changes go live straight away.'],
 ];
+
+const PROFILE: [string, ReactNode][] = [
+  ['Registered legal name', 'The Divine 9 Cars'],
+  ['Legal structure', 'Sole Proprietorship'],
+  ['Founder', 'Hemender Kumar'],
+  ['Year of establishment', '2026'],
+  ["Founder's industry experience", '20+ years'],
+  ['Business category', 'Pre-Owned Automobile Marketplace & Direct Trading'],
+  ['Website', <a key="w" href="https://www.divine9cars.com" className="font-semibold text-link">www.divine9cars.com</a>],
+];
+const BRANDS_WORKED = ['Mercedes-Benz', 'BMW', 'Jaguar Land Rover', 'Toyota', 'Honda', 'Maruti Suzuki', 'Cars24 Elite'];
+
+function AboutPage() {
+  useSeo('About us', 'THE DIVINE 9 CARS — a trusted pre-owned automobile marketplace founded by Hemender Kumar, with 20+ years of automotive experience.');
+  return (
+    <div>
+      <section className="relative isolate overflow-hidden bg-[#0B1433] py-16 text-white sm:py-20">
+        <span className="glow-orb -z-10 h-80 w-80 bg-[#2A4392] right-[-6rem] top-[-6rem]" aria-hidden />
+        <Container className="max-w-4xl">
+          <p className="eyebrow-line is-visible text-xs font-bold uppercase tracking-[0.16em] text-[#D9BC78]">About us</p>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">THE DIVINE 9 CARS</h1>
+          <p className="mt-4 text-2xl font-semibold text-[#E8D9A8]">Trust. Transparency. Value.</p>
+          <p className="mt-4 max-w-2xl text-lg leading-8 text-[#C9D2E3]">A trusted, customer-focused pre-owned automobile marketplace, built on more than two decades of automotive experience.</p>
+        </Container>
+      </section>
+
+      <Container className="grid max-w-5xl gap-10 py-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-10 leading-8 text-ink">
+          <section data-reveal>
+            <h2 className="text-2xl font-bold">Our story</h2>
+            <div className="mt-4 flex flex-col gap-4 text-[17px]">
+              <p>The Divine 9 Cars was established in 2026 with a vision to create a trusted and customer-focused pre-owned automobile marketplace.</p>
+              <p>Founded by <strong>Hemender Kumar</strong>, an automotive professional with over two decades of experience, the company brings together extensive industry knowledge, premium dealership experience and a strong understanding of the Indian used-car market.</p>
+              <p>Having worked with leading automotive organisations including Mercedes-Benz, BMW, Jaguar Land Rover, Toyota, Honda, Maruti Suzuki and Cars24 Elite, the founder brings practical expertise in vehicle procurement, valuation, sales, partnerships and dealership operations.</p>
+              <p>The Divine 9 Cars operates through two complementary business models: connecting buyers and sellers through its marketplace platform and directly purchasing and selling pre-owned vehicles.</p>
+              <p>Our aim is to simplify car transactions by combining professional automotive expertise with transparency, convenience and customer confidence.</p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {BRANDS_WORKED.map((b) => <span key={b} className="rounded-full border border-line-strong bg-white px-3 py-1 text-sm font-semibold text-navy">{b}</span>)}
+            </div>
+          </section>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <section data-reveal className="rounded-card border border-line bg-white p-6">
+              <h2 className="text-lg font-bold text-navy">Our vision</h2>
+              <p className="mt-2 text-[15px] leading-7">To become a trusted and recognised name in India's pre-owned automobile marketplace.</p>
+            </section>
+            <section data-reveal style={{ ['--reveal-delay' as string]: '100ms' }} className="rounded-card border border-line bg-white p-6">
+              <h2 className="text-lg font-bold text-navy">Our mission</h2>
+              <p className="mt-2 text-[15px] leading-7">To create a seamless ecosystem for buying and selling pre-owned cars while delivering value, transparency and a reliable customer experience.</p>
+            </section>
+          </div>
+
+          <section data-reveal className="rounded-card bg-gradient-to-br from-[#0B1433] to-navy p-8 text-white">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D9BC78]">Our promise</p>
+            <p className="mt-3 text-xl font-semibold leading-8 sm:text-2xl">Every car deserves the right value, every customer deserves transparency, and every transaction deserves trust.</p>
+          </section>
+
+          <div className="flex flex-wrap gap-3"><ButtonLink to="/cars">Browse cars</ButtonLink><ButtonLink to="/sell" variant="outline">Sell your car</ButtonLink></div>
+        </div>
+
+        <aside data-reveal="right" className="h-fit rounded-card border border-line bg-white p-6 shadow-card lg:sticky lg:top-28">
+          <h2 className="text-lg font-bold">Company profile</h2>
+          <dl className="mt-4 divide-y divide-line">
+            {PROFILE.map(([k, v]) => (
+              <div key={k} className="flex flex-col gap-0.5 py-3">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{k}</dt>
+                <dd className="font-semibold text-ink">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+      </Container>
+    </div>
+  );
+}
 
 function ContactForm() {
   const [f, setF] = useState({ name: '', phone: '', email: '', message: '' });
@@ -85,16 +161,7 @@ export default function Static({ page }: { page: Page }) {
 
   switch (page) {
     case 'about':
-      return (
-        <Prose title="About THE DIVINE 9 CARS">
-          <p className="text-lg text-ink-muted">{BRAND.tagline}</p>
-          <p>THE DIVINE 9 CARS is an Indian marketplace for buying and selling used cars. We built it around one idea: every buyer should be able to trust what they see, and every seller should be able to list their car themselves without middlemen.</p>
-          <h2>What we do</h2>
-          <ul><li>Review every seller listing before it goes live.</li><li>Show clear prices, specifications and ownership details.</li><li>Offer honest tools — indicative valuations and an EMI calculator — clearly labelled as estimates.</li><li>Connect buyers and sellers directly through enquiries.</li></ul>
-          {c.about ? <div className="whitespace-pre-line">{c.about}</div> : <p>[Add your company story, founders, registered entity name and years in business here.]</p>}
-          <div><ButtonLink to="/cars">Browse cars</ButtonLink></div>
-        </Prose>
-      );
+      return <AboutPage />;
     case 'contact':
       return (
         <Container className="py-12">

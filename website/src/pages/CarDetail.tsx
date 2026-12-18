@@ -224,7 +224,7 @@ function EmiCalculator({ price }: { price: number }) {
     <label className="flex flex-col gap-2"><span className="flex justify-between text-sm"><span className="text-ink-muted">{label}</span><span className="font-semibold">{value}</span></span>{input}</label>
   );
   return (
-    <section data-reveal className="rounded-card border border-line bg-white p-6">
+    <section id="emi" data-reveal className="scroll-mt-28 rounded-card border border-line bg-white p-6">
       <h2 className="mb-1 flex items-center gap-2 text-xl font-semibold"><Calculator className="h-5 w-5 text-navy" aria-hidden />EMI calculator</h2>
       <p className="mb-5 text-sm text-ink-muted">Move the sliders to plan your monthly payment.</p>
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -242,7 +242,6 @@ function EmiCalculator({ price }: { price: number }) {
             <p><span className="mr-1 inline-block h-2 w-2 rounded-full bg-[#9FB2F0]" />Loan {formatINR(loan)}</p>
             <p><span className="mr-1 inline-block h-2 w-2 rounded-full bg-white/30" />Interest {formatINR(interest)}</p>
           </div>
-          <Link to={`/finance?amount=${loan}`} className="text-sm font-semibold text-[#C9D2E3] underline underline-offset-4 hover:text-white">Apply for car finance</Link>
         </div>
       </div>
       <p className="mt-4 text-xs text-ink-muted">Indicative only. Final EMI depends on the lender's approval, rate and fees.</p>
@@ -394,7 +393,7 @@ export default function CarDetail() {
               <Heart className={clsx('h-4 w-4', fav && 'fill-danger text-danger')} aria-hidden />{fav ? 'Saved' : 'Save to favourites'}
             </Button>
             <ShareCompare car={car} />
-            <Link to={`/finance?amount=${Math.round(car.price * 0.8)}`} className="text-sm font-semibold text-link">EMI from {formatINR(emi)}/month* — calculate</Link>
+            <a href="#emi" onClick={(e) => { e.preventDefault(); document.getElementById('emi')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="text-sm font-semibold text-link">EMI from {formatINR(emi)}/month* — calculate</a>
             <p className="text-xs text-ink-muted">*80% loan, 9.5% p.a., 60 months. Indicative; subject to lender approval.</p>
           </section>
 

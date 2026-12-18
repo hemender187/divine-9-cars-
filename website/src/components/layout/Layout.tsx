@@ -14,11 +14,9 @@ import { SignupGate } from '../SignupGate';
 import { telHref, waHref } from '@/api/site';
 
 const NAV = [
-  { to: '/new-cars', label: 'New Cars' },
   { to: '/cars', label: 'Buy Car' },
   { to: '/sell', label: 'Sell Car' },
   { to: '/valuation', label: 'Car Valuation' },
-  { to: '/finance', label: 'Finance' },
 ];
 
 function HeaderSearch({ onDone, className, glass }: { onDone?: () => void; className?: string; glass?: boolean }) {
@@ -220,7 +218,7 @@ function Footer() {
               {c.hours && <li className="inline-flex items-center gap-2.5"><span className="grid h-8 w-8 place-items-center rounded-full bg-white/10"><Clock className="h-4 w-4" aria-hidden /></span>{c.hours}</li>}
             </ul>
           </div>
-          {col('Marketplace', [['/cars', 'Buy Cars'], ['/new-cars', 'New Cars'], ['/sell', 'Sell Your Car'], ['/compare', 'Compare Cars'], ['/valuation', 'Car Valuation'], ['/finance', 'Finance'], ['/brands', 'All Brands']])}
+          {col('Marketplace', [['/cars', 'Buy Cars'], ['/sell', 'Sell Your Car'], ['/compare', 'Compare Cars'], ['/valuation', 'Car Valuation'], ['/brands', 'All Brands']])}
           {col('Company', [['/about', 'About Us'], ['/contact', 'Contact Us'], ['/faqs', 'FAQs'], ['/terms', 'Terms'], ['/privacy', 'Privacy Policy'], ['/refund-policy', 'Refund Policy']])}
           <div className="flex flex-col gap-3">
             <h2 className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-[#9FB2F0]">Visit us</h2>

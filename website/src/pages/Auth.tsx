@@ -4,47 +4,12 @@ import { Alert, Button, Container, Input, useSeo } from '@/components/ui';
 import { BackendNeeded } from '@/components/layout/Layout';
 import { Logo } from '@/components/Logo';
 import { useAuth } from '@/context/AuthContext';
-import { emailSchema, fieldErrors, phoneSchema, signUpSchema, toE164 } from '@/lib/validation';
+import { emailSchema, fieldErrors, signUpSchema } from '@/lib/validation';
 import { friendlyError, isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'reset';
 
 /** Phone OTP sign-in. Works once an SMS provider is enabled in Supabase → Authentication → Providers → Phone. */
-function PhoneLogin({ onDone }: { onDone: () => void }) {
-  const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState('');
-  async function go(e: FormEvent) {
-    e.preventDefault(); setErr('');
-    const p = phoneSchema.safeParse(phone);
-    if (!p.success) { setErr('Enter a valid 10-digit mobile number'); return; }
-    setBusy(true);
-    try {
-      if (!sent) {
-        const { error } = await supabase!.auth.signInWithOtp({ phone: toE164(p.data) });
-        if (error) throw error;
-        setSent(true);
-      } else {
-        const { error } = await supabase!.auth.verifyOtp({ phone: toE164(p.data), token: code, type: 'sms' });
-        if (error) throw error;
-        onDone();
-      }
-    } catch (e2) {
-      const t = friendlyError(e2);
-      setErr(/provider|sms|disabled|not enabled/i.test(t) ? 'Mobile OTP sign-in is not enabled yet. Please use email and password.' : t);
-    } finally { setBusy(false); }
-  }
-  return (
-    <form onSubmit={go} noValidate className="mt-6 flex flex-col gap-4">
-      <Input label="Mobile number" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" disabled={sent} />
-      {sent && <Input label="6-digit OTP" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />}
-      {err && <Alert kind="error">{err}</Alert>}
-      <Button type="submit" size="lg" loading={busy} disabled={sent && code.length !== 6}>{sent ? 'Verify and sign in' : 'Send OTP'}</Button>
-    </form>
-  );
-}
 
 export default function Auth({ mode }: { mode: Mode }) {
   const { user, signIn, signUp, sendPasswordReset, updatePassword } = useAuth();
@@ -59,7 +24,6 @@ export default function Auth({ mode }: { mode: Mode }) {
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [recoveryReady, setRecoveryReady] = useState(mode !== 'reset');
-  const [usePhone, setUsePhone] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [sentTo, setSentTo] = useState('');
   const [cooldown, setCooldown] = useState(0);
@@ -126,13 +90,7 @@ export default function Auth({ mode }: { mode: Mode }) {
         {mode === 'signup' && <p className="mt-1 text-sm text-ink-muted">Buy, sell and save cars with one account.</p>}
         {mode === 'forgot' && <p className="mt-1 text-sm text-ink-muted">Enter your email and we'll send you a reset link and a code.</p>}
 
-        {mode === 'login' && (
-          <div className="mt-5 grid grid-cols-2 rounded-xl bg-surface-sunken p-1 text-sm font-semibold" role="tablist">
-            <button type="button" role="tab" aria-selected={!usePhone} onClick={() => setUsePhone(false)} className={!usePhone ? 'h-10 rounded-lg bg-white shadow-card' : 'h-10 text-ink-muted'}>Email</button>
-            <button type="button" role="tab" aria-selected={usePhone} onClick={() => setUsePhone(true)} className={usePhone ? 'h-10 rounded-lg bg-white shadow-card' : 'h-10 text-ink-muted'}>Mobile OTP</button>
-          </div>
-        )}
-        {mode === 'login' && usePhone ? <PhoneLogin onDone={() => navigate(from, { replace: true })} /> : mode === 'reset' && !recoveryReady ? (
+        {mode === 'reset' && !recoveryReady ? (
           <Alert kind="warning" className="mt-6">Open this page from the link in your password-reset email. <Link to="/forgot-password" className="font-semibold underline">Send a new link</Link></Alert>
         ) : (
           <form onSubmit={submit} noValidate className="mt-6 flex flex-col gap-4">
