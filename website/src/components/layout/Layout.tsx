@@ -117,7 +117,7 @@ function Header() {
   return (
     <header className={clsx('sticky top-0 z-30 border-b backdrop-blur transition-[background-color,border-color,box-shadow] duration-300', glass ? 'border-white/10 bg-transparent text-white' : 'border-line bg-white/95', scrolled && 'shadow-card-hover')}>
       <Container className="flex h-[72px] items-center gap-4">
-        <Link to="/" aria-label="THE DIVINE 9 CARS — home" className="flex-none"><Logo onNavy={glass} /></Link>
+        <Link to="/" aria-label="THE DIVINE 9 CARS — home" className="relative flex-none">{FESTIVE && <SantaHat />}<Logo onNavy={glass} /></Link>
         <div className="hidden md:block"><CitySelect glass={glass} /></div>
         <HeaderSearch className="hidden flex-1 lg:flex" glass={glass} />
         <nav aria-label="Main" className="hidden items-center xl:flex">
@@ -138,6 +138,7 @@ function Header() {
           </button>
         </div>
       </Container>
+      {FESTIVE && <FairyLights />}
 
       {open && createPortal(
         <div className="fixed inset-0 z-[70] xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
@@ -279,7 +280,8 @@ export function Toasts() {
 
 import { BottomNav, CompareTray, InstallBanner } from './AppShell';
 import { useCompare } from '@/lib/localLists';
-import { ScrollProgress } from '@/components/effects';
+import { FairyLights, FestiveBar, SantaHat, ScrollProgress, Snowfall, isFestiveSeason } from '@/components/effects';
+const FESTIVE = isFestiveSeason();
 
 import { useScrollReveal } from '@/lib/useScrollReveal';
 
@@ -298,6 +300,7 @@ export function Layout() {
           Preview mode: the backend is not connected, so you are seeing demo inventory and forms cannot be submitted. See README → “Connect Supabase”.
         </div>
       )}
+      {FESTIVE && <FestiveBar />}
       <AnnouncementBar />
       <Header />
       <main id="main" className="flex-1">
@@ -307,6 +310,7 @@ export function Layout() {
       <Toasts />
       <CompareTray />
       <ScrollProgress />
+      {FESTIVE && <Snowfall />}
       <WhatsAppFab />
       <BottomNav />
       <InstallBanner />

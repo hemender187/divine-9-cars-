@@ -66,6 +66,7 @@ html, body { overflow-x: clip; }
   /* Rotating gold border (wrap content in an element with this class) */
   .gold-border { position: relative; isolation: isolate; }
   .gold-border::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, #D9BC78 75%, #fff2c4 80%, #D9BC78 85%, transparent 100%); animation: spinBorder 5s linear infinite; }
+  .fairy-bulb { animation: twinkle 1.6s ease-in-out infinite; }
   .page-enter { animation: pageEnter .45s ease-out both; }
   .road-line { stroke-dasharray: 40 18; animation: road 1.2s linear infinite; }
 }
@@ -80,11 +81,12 @@ html, body { overflow-x: clip; }
 @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 @keyframes spinBorder { to { --ang: 360deg; } }
 @keyframes goldSweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
+@keyframes twinkle { 0%, 100% { opacity: 1; box-shadow: 0 0 8px 2px currentColor; } 50% { opacity: 0.35; box-shadow: 0 0 2px 0 currentColor; } }
 @keyframes pageEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes road { to { stroke-dashoffset: -58; } }
 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal], .hero-rise > * { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
-  .gold-shimmer, .gold-border::before, .shimmer, .wa-ring::before, .page-enter, .ken-burns, .float-slow, .glow-orb, .marquee-track, .road-line { animation: none !important; }
+  .fairy-bulb, .gold-shimmer, .gold-border::before, .shimmer, .wa-ring::before, .page-enter, .ken-burns, .float-slow, .glow-orb, .marquee-track, .road-line { animation: none !important; }
   .shine::after { display: none; }
 }
