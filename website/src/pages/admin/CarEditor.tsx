@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
-import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Star, Trash2, Upload, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Star, Trash2, Upload, X, EyeOff } from 'lucide-react';
 import clsx from 'clsx';
 import { Alert, Badge, Button, Input, Select, Spinner, STATUS_META, Textarea } from '@/components/ui';
 import {
   addCarImages, deleteCarImage, getCarAdmin, reorderCarImages, saveCarAdmin, setCarStatusAdmin, setImageView, type CarFields,
 } from '@/api/admin';
 import { getSiteSettings } from '@/api/site';
-import { uploadCarPhoto, validatePhoto } from '@/api/storage';
+import { replaceCarImage, uploadCarPhoto, validatePhoto } from '@/api/storage';
+import { PlateMasker } from '@/components/cars/PlateMasker';
 import { BODY_TYPES, CITIES, FUELS, MAKES, MAKE_NAMES, OWNERSHIP, PHOTO_RULES, PHOTO_VIEWS, TRANSMISSIONS, type PhotoView } from '@/lib/constants';
 import { compressImage, formatBytes } from '@/lib/image';
 import { formatPrice } from '@/lib/format';
@@ -61,6 +62,7 @@ function PhotoManager({ car, onChanged }: { car: Car; onChanged: () => void }) {
   const { user } = useAuth();
   const input = useRef<HTMLInputElement>(null);
   const [images, setImages] = useState<CarImage[]>(car.car_images ?? []);
+  const [mask, setMask] = useState<CarImage | null>(null);
   const [staged, setStaged] = useState<Staged[]>([]);
   const [uploading, setUploading] = useState(false);
   const [del, setDel] = useState<CarImage | null>(null);
@@ -129,10 +131,17 @@ function PhotoManager({ car, onChanged }: { car: Car; onChanged: () => void }) {
   }
   function makeMain(i: number) { const n = [...images]; const [m] = n.splice(i, 1); n.unshift(m); void persistOrder(n); notify('Main photo changed'); }
 
+  async function saveMasked(file: File) {
+    if (!mask) return;
+    const url = await replaceCarImage(mask, car, file);
+    setImages((p) => p.map((x) => (x.id === mask.id ? { ...x, url } : x)));
+    setMask(null); notify('Number plate hidden. The photo is updated.'); onChanged();
+  }
   return (
     <Card title={`Photos (${images.length}/${PHOTO_RULES.maxFiles})`} action={
       <Button size="sm" variant="outline" onClick={() => input.current?.click()} disabled={room <= 0}><ImagePlus className="h-4 w-4" />Add photos</Button>}>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" aria-label="Choose photos" onChange={(e) => void pick(e.target.files)} />
+      {mask && <PlateMasker src={mask.url} onCancel={() => setMask(null)} onSave={saveMasked} />}
       <p className="mb-4 text-sm text-ink-muted">The first photo is the main photo on the website. Large photos are compressed in your browser before upload (max {formatBytes(PHOTO_RULES.maxBytes)} after compression).</p>
 
       {images.length === 0 && staged.length === 0 && (
@@ -148,6 +157,7 @@ function PhotoManager({ car, onChanged }: { car: Car; onChanged: () => void }) {
               <div className="relative aspect-[4/3] bg-surface-sunken">
                 <img src={im.url} alt={`Photo ${i + 1}${im.view ? `, ${im.view}` : ''}`} className="h-full w-full object-cover" loading="lazy" />
                 {i === 0 && <Badge tone="navy" className="absolute left-2 top-2">Main photo</Badge>}
+                <button type="button" onClick={() => setMask(im)} title="Hide number plate" className="absolute bottom-2 right-2 inline-flex h-8 items-center gap-1 rounded-full bg-white/95 px-2.5 text-xs font-semibold text-navy shadow-card hover:bg-white"><EyeOff className="h-3.5 w-3.5" aria-hidden />Hide plate</button>
               </div>
               <div className="flex flex-col gap-2 p-2">
                 <label className="sr-only" htmlFor={`v-${im.id}`}>Photo view</label>

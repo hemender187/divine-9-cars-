@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { CheckCircle2, ImagePlus, Loader2, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { CheckCircle2, EyeOff, ImagePlus, Loader2, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { PlateMasker } from './PlateMasker';
 import clsx from 'clsx';
 import { PHOTO_RULES, PHOTO_VIEWS, type PhotoView } from '@/lib/constants';
 import { removeCarPhoto, uploadCarPhoto, validatePhoto } from '@/api/storage';
@@ -25,6 +26,15 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
   const [rejects, setRejects] = useState<string[]>([]);
   const fileFor = useRef<HTMLInputElement>(null);
   const target = useRef<{ view: PhotoView; replace?: PhotoItem } | null>(null);
+  const [mask, setMask] = useState<PhotoItem | null>(null);
+
+  async function saveMasked(file: File) {
+    const it = mask; if (!it) return;
+    const { path, url } = await uploadCarPhoto(userId, carId, file, () => undefined);
+    patch(it.key, { path, url, file, original: false, status: 'done', progress: 100 });
+    await dropFile(it); // originals are only removed when the listing is saved
+    setMask(null);
+  }
 
   const set = (fn: (prev: PhotoItem[]) => PhotoItem[]) => onChange((prev) => [...fn(prev)].sort(byAngle));
   const patch = (key: string, p: Partial<PhotoItem>) => onChange((prev) => prev.map((it) => (it.key === key ? { ...it, ...p } : it)));
@@ -115,6 +125,7 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
             {it ? (
               <>
                 <button type="button" onClick={() => pick(s.value, it)} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg border border-line-strong text-xs font-semibold"><RefreshCw className="h-3.5 w-3.5" aria-hidden />Change</button>
+                {it.status === 'done' && <button type="button" onClick={() => setMask(it)} title="Hide number plate" aria-label={`Hide number plate in ${s.label} photo`} className="grid h-8 w-8 place-items-center rounded-lg border border-line-strong text-navy hover:border-navy"><EyeOff className="h-4 w-4" aria-hidden /></button>}
                 <button type="button" onClick={() => remove(it)} aria-label={`Remove ${s.label} photo`} className="grid h-8 w-8 place-items-center rounded-lg text-danger hover:bg-danger-soft"><Trash2 className="h-4 w-4" aria-hidden /></button>
               </>
             ) : (
@@ -134,6 +145,12 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
       <div className="sticky top-[76px] z-10 rounded-xl border border-line bg-white/95 p-3 shadow-card backdrop-blur">
         <div className="flex items-center justify-between text-sm"><span className="font-semibold">{doneRequired} of {REQUIRED_VIEWS.length} required photos</span><span className="text-ink-muted">{pct}%</span></div>
         <div className="mt-2 h-2 rounded-full bg-line"><div className={clsx('h-2 rounded-full transition-all', pct === 100 ? 'bg-success' : 'bg-navy')} style={{ width: `${pct}%` }} /></div>
+      </div>
+
+      {mask && <PlateMasker src={mask.url} onCancel={() => setMask(null)} onSave={saveMasked} />}
+      <div className="flex items-start gap-3 rounded-xl border border-[#D9BC78]/50 bg-[#FBF6EA] p-3 text-sm">
+        <EyeOff className="mt-0.5 h-5 w-5 flex-none text-[#A8823C]" aria-hidden />
+        <p><b>Hide your number plate.</b> After uploading, tap <EyeOff className="inline h-4 w-4 align-text-bottom" aria-label="hide plate" /> on any photo where the number shows (front, rear, sides) and drag a box over it. Our team also checks every photo before it goes live.</p>
       </div>
 
       {rejects.length > 0 && <ul className="rounded-xl bg-danger-soft p-3 text-sm text-danger" role="alert">{rejects.map((r) => <li key={r}>{r}</li>)}</ul>}

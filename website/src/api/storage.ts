@@ -54,3 +54,18 @@ export async function removeCarPhoto(path: string): Promise<void> {
   const { error } = await requireSupabase().storage.from('car-images').remove([path]);
   if (error) throw error;
 }
+
+/**
+ * Swap a published car photo for an edited version (e.g. number plate hidden).
+ * The new file goes into the seller's folder so they can still edit the listing; the old file is deleted.
+ */
+export async function replaceCarImage(img: { id: string; storage_path: string | null }, car: { id: string; seller_id: string | null }, file: File): Promise<string> {
+  const sb = requireSupabase();
+  const folder = car.seller_id ?? (await sb.auth.getUser()).data.user?.id;
+  if (!folder) throw new Error('Please sign in again.');
+  const { path, url } = await uploadCarPhoto(folder, car.id, file, () => undefined);
+  const { error } = await sb.from('car_images').update({ storage_path: path, url }).eq('id', img.id);
+  if (error) { await sb.storage.from('car-images').remove([path]); throw error; }
+  if (img.storage_path) await sb.storage.from('car-images').remove([img.storage_path]).catch(() => undefined);
+  return url;
+}

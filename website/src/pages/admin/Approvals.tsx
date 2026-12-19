@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, X } from 'lucide-react';
+import { Check, EyeOff, X } from 'lucide-react';
+import { PlateMasker } from '@/components/cars/PlateMasker';
+import { replaceCarImage } from '@/api/storage';
 import { Alert, Button, EmptyState, Spinner } from '@/components/ui';
 import { CarPhoto } from '@/components/cars/CarCard';
 import { getCarAdmin, listCarsAdmin, setCarStatusAdmin } from '@/api/admin';
@@ -17,6 +19,8 @@ function Review({ car, onDone }: { car: Car; onDone: () => void }) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [imgs, setImgs] = useState(car.car_images ?? []);
+  const [masking, setMasking] = useState(false);
   const p: CarPrivate | null = priv.data ?? null;
 
   async function approve() {
@@ -31,11 +35,24 @@ function Review({ car, onDone }: { car: Car; onDone: () => void }) {
     catch (e) { notify(friendlyError(e), 'error'); } finally { setBusy(false); }
   }
 
-  const imgs = car.car_images ?? [];
+  async function saveMasked(file: File) {
+    const im = imgs[photo]; if (!im) return;
+    const url = await replaceCarImage(im, car, file);
+    setImgs((list) => list.map((x) => (x.id === im.id ? { ...x, url } : x)));
+    setMasking(false); notify('Number plate hidden. The photo is updated.');
+  }
   return (
     <article className="grid gap-5 rounded-card border border-line bg-white p-4 lg:grid-cols-[360px_1fr] sm:p-5">
       <div>
-        <div className="aspect-[4/3] overflow-hidden rounded-xl bg-surface-sunken"><CarPhoto car={car} index={photo} /></div>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface-sunken">
+          <CarPhoto car={{ ...car, car_images: imgs }} index={photo} />
+          {imgs[photo] && (
+            <button type="button" onClick={() => setMasking(true)} className="absolute bottom-2 right-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-white/95 px-3 text-sm font-semibold text-navy shadow-card hover:bg-white">
+              <EyeOff className="h-4 w-4" aria-hidden />Hide number plate
+            </button>
+          )}
+        </div>
+        {masking && imgs[photo] && <PlateMasker src={imgs[photo].url} onCancel={() => setMasking(false)} onSave={saveMasked} />}
         {imgs.length > 1 && (
           <div className="mt-2 flex gap-1.5 overflow-x-auto">
             {imgs.map((im, i) => (
