@@ -277,7 +277,7 @@ export default function Home() {
           <span className="glow-orb -z-10 h-64 w-64 bg-[#3F5AB0] right-[-4rem] top-[-6rem]" aria-hidden />
           <div className="max-w-xl">
             <h2 className="text-2xl font-bold sm:text-[28px]">Selling? List your car yourself.</h2>
-            <p className="mt-2 text-[#D6DEE8]">A few short steps with guided photos. Your car goes live straight away, with a free PDF car report.</p>
+            <p className="mt-2 text-[#D6DEE8]">A few short steps with guided photos. Our team checks every car before it goes live, with a free PDF car report.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link to="/valuation" className={buttonClass('outline', 'lg', '!border-[#D9BC78]/60 !bg-transparent !text-white hover:!border-[#D9BC78]')}>Get valuation</Link>
@@ -295,7 +295,7 @@ export default function Home() {
             [FileSearch, 'Search & shortlist', 'Filter by brand, budget, body type and city. Save favourites to compare later.'],
             [BadgeCheck, 'Check the details', 'Photos, specifications, ownership, registration and a full car report on listed cars.'],
             [Handshake, 'Talk to the seller', 'Send an enquiry; the seller gets your details and you can see their number.'],
-            [Upload, 'Sell in minutes', 'Create an account, add your car with guided photos, and go live straight away.'],
+            [Upload, 'Sell in minutes', 'Create an account and add your car with guided photos. It goes live once our team approves it.'],
           ].map(([Icon, title, body], i) => {
             const I = Icon as typeof Search;
             return (

@@ -77,7 +77,6 @@ export function reportNumber(carId: string) { return `D9-${carId.replace(/-/g, '
 
 /** Show only the first part of a registration number, e.g. MH02XXXXXX. */
 export function maskReg(reg: string | null | undefined) {
-  if (!reg) return '—';
-  const r = reg.replace(/\s/g, '').toUpperCase();
-  return r.slice(0, 4) + 'X'.repeat(Math.max(0, r.length - 4));
+  // The RC number is never shown publicly (website or PDF): only the seller and admin see it.
+  return reg ? 'Verified · hidden for privacy' : '—';
 }

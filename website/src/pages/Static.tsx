@@ -26,13 +26,13 @@ const TEMPLATE_NOTE = <Alert kind="warning">Template text — have this reviewed
 
 const FAQS: [string, string][] = [
   ['How do I sell my car?', 'Create a free account, choose Sell Car and complete the steps: car details, registration, condition report, price, guided photos and contact details. Your car goes live as soon as you submit, and you can download a PDF car report.'],
-  ['Does my listing need approval?', 'Usually not — your car goes live straight away. Our team may still review, pause or remove a listing that breaks our terms, and will tell you why in your dashboard.'],
+  ['Does my listing need approval?', 'Yes. Every car is checked by our team before it appears on the website, usually within a day. You can see the status (Pending approval, Live or Needs changes) in your dashboard, and we will tell you if anything needs fixing.'],
   ['Is it free to list?', 'Listing is currently free. If that changes, we will tell you clearly before you submit.'],
   ['How do buyers contact me?', 'Buyers send an enquiry from your listing. You see it under Dashboard › Enquiries with their name and number. Your number is shown only to buyers who have enquired.'],
   ['What are “Demo listings”?', 'Sample cars used to show how the site works before real inventory arrives. They are always badged and cannot be enquired about.'],
   ['How accurate is the car valuation?', 'It is an indicative estimate based on a standard depreciation model, not a live market price or an offer. Condition, service history and local demand all affect the real price.'],
   ['Do you provide car loans?', 'We help you plan with the EMI calculator and can connect you with lenders. Approval, rate and tenure are always subject to the lender\'s terms.'],
-  ['Can I edit or remove my listing?', 'Yes. From your dashboard you can edit, pause, mark as sold or delete any listing. Changes go live straight away.'],
+  ['Can I edit or remove my listing?', 'Yes. From your dashboard you can edit, pause, mark as sold or delete any listing. Edits to a live listing are checked again by our team before they appear.'],
 ];
 
 const PROFILE: [string, ReactNode][] = [
