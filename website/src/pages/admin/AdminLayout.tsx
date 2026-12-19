@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import {
-  BarChart3, Car as CarIcon, CheckSquare, ExternalLink, Flag, Globe, Inbox, Layers, LogOut, Menu, Package, Settings, Users, X, Target, TrendingUp } from 'lucide-react';
+  BarChart3, Car as CarIcon, CheckSquare, ExternalLink, Flag, Globe, Inbox, Layers, LogOut, Menu, Package, Settings, Users, X, Target, TrendingUp, EyeOff } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Toasts } from '@/components/layout/Layout';
 import { ROLE_LABEL, useAuth, type Permission } from '@/context/AuthContext';
@@ -15,6 +15,7 @@ export const ADMIN_NAV: { to: string; label: string; icon: typeof BarChart3; per
   { to: '/admin/crm', label: 'CRM', icon: Target, perm: 'enquiries' },
   { to: '/admin/cars', label: 'Cars', icon: CarIcon, perm: 'cars' },
   { to: '/admin/approvals', label: 'Approvals', icon: CheckSquare, perm: 'cars', badge: 'pending' },
+  { to: '/admin/plates', label: 'Number plates', icon: EyeOff, perm: 'cars' },
   { to: '/admin/categories', label: 'Categories', icon: Layers, perm: 'categories' },
   { to: '/admin/customers', label: 'Customers', icon: Users, perm: 'customers' },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Inbox, perm: 'enquiries', badge: 'enquiries' },

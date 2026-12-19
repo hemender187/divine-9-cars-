@@ -28,6 +28,7 @@ const AdminCategories = lazy(() => import('./pages/admin/Categories'));
 const AdminCustomers = lazy(() => import('./pages/admin/Customers'));
 const AdminEnquiries = lazy(() => import('./pages/admin/Enquiries'));
 const AdminCrm = lazy(() => import('./pages/admin/Crm'));
+const AdminPlates = lazy(() => import('./pages/admin/Plates'));
 const AdminSales = lazy(() => import('./pages/admin/Sales'));
 const AdminWebsite = lazy(() => import('./pages/admin/Website'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="categories" element={<RequireStaff perm="categories"><AdminCategories /></RequireStaff>} />
           <Route path="customers" element={<RequireStaff perm="customers"><AdminCustomers /></RequireStaff>} />
           <Route path="enquiries" element={<RequireStaff perm="enquiries"><AdminEnquiries /></RequireStaff>} />
+          <Route path="plates" element={<RequireStaff perm="cars"><AdminPlates /></RequireStaff>} />
           <Route path="crm" element={<RequireStaff perm="enquiries"><AdminCrm /></RequireStaff>} />
           <Route path="sales" element={<RequireStaff perm="enquiries"><AdminSales /></RequireStaff>} />
           <Route path="website" element={<RequireStaff perm="website"><AdminWebsite /></RequireStaff>} />

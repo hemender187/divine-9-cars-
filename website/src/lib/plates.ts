@@ -198,8 +198,19 @@ export async function brandCarPhotos(
   return changed;
 }
 
-/** Runs the plate check over every car's photos (admin). */
+/** Shared status of the "all cars" run, so two runs never work on the same photo. */
+export const bulkRun = { running: false, text: '', listeners: new Set<() => void>() };
+const emit = () => bulkRun.listeners.forEach((l) => l());
+
+/** Runs the plate check over every car's photos (admin). Only one run at a time. */
 export async function brandAllCars(onStatus: (text: string) => void): Promise<{ cars: number; photos: number }> {
+  if (bulkRun.running) throw new Error('Number plates are already being hidden. Please wait for it to finish.');
+  bulkRun.running = true; emit();
+  const status = (t: string) => { bulkRun.text = t; emit(); onStatus(t); };
+  try { return await brandAllCarsInner(status); } finally { bulkRun.running = false; bulkRun.text = ''; emit(); }
+}
+
+async function brandAllCarsInner(onStatus: (text: string) => void): Promise<{ cars: number; photos: number }> {
   const { requireSupabase } = await import('@/lib/supabase');
   const { data, error } = await requireSupabase().from('cars')
     .select('id, seller_id, make, model, car_images(id, url, storage_path, plate_checked)').order('created_at', { ascending: false }).limit(1000);
