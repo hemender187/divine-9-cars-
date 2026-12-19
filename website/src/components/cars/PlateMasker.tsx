@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { Loader2, RotateCcw, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { detectPlates, paintBrandPlate } from '@/lib/plates';
 
 /** A box over the photo, in fractions (0–1) of the image size so it works at any screen size. */
 type Box = { x: number; y: number; w: number; h: number };
@@ -26,20 +27,7 @@ function paint(ctx: CanvasRenderingContext2D, img: HTMLImageElement, boxes: Box[
       ctx.drawImage(s, 0, 0, s.width, s.height, x - 4, y - 4, w + 8, h + 8);
       ctx.restore();
     } else {
-      // Branded plate: navy with a gold border and the business name.
-      const r = Math.min(h * 0.18, w * 0.08);
-      ctx.save();
-      ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
-      const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#16255E'); g.addColorStop(1, '#0B1433');
-      ctx.fillStyle = g; ctx.fill();
-      ctx.lineWidth = Math.max(1.5, h * 0.06); ctx.strokeStyle = '#D9BC78'; ctx.stroke();
-      const text = w / h > 3.2 ? 'THE DIVINE 9 CARS' : 'DIVINE 9 CARS';
-      let size = h * 0.5;
-      ctx.font = `800 ${size}px Inter, Arial, sans-serif`;
-      while (ctx.measureText(text).width > w * 0.86 && size > 4) { size -= 1; ctx.font = `800 ${size}px Inter, Arial, sans-serif`; }
-      ctx.fillStyle = '#E8CF94'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text, x + w / 2, y + h / 2 + size * 0.04);
-      ctx.restore();
+      paintBrandPlate(ctx, { x, y, w, h });
     }
   }
 }
@@ -66,7 +54,15 @@ export function PlateMasker({ src, onCancel, onSave }: { src: string; onCancel: 
         const blob = src.startsWith('blob:') ? null : await (await fetch(src, { cache: 'no-store' })).blob();
         url = blob ? URL.createObjectURL(blob) : src;
         const im = new Image();
-        im.onload = () => alive && setImg(im);
+        im.onload = () => {
+          if (!alive) return;
+          setImg(im);
+          // Pre-mark plates found automatically; the user can adjust or add more.
+          detectPlates(im).then((found) => {
+            if (!alive || !found.length) return;
+            setBoxes((b) => b.length ? b : found.map((f) => ({ x: f.x / im.naturalWidth, y: f.y / im.naturalHeight, w: f.w / im.naturalWidth, h: f.h / im.naturalHeight })));
+          }).catch(() => undefined);
+        };
         im.onerror = () => alive && setErr('Could not open this photo.');
         im.src = url;
       } catch { if (alive) setErr('Could not open this photo.'); }

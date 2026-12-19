@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, EyeOff, ImagePlus, Loader2, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { PlateMasker } from './PlateMasker';
 import clsx from 'clsx';
@@ -6,7 +6,8 @@ import { PHOTO_RULES, PHOTO_VIEWS, type PhotoView } from '@/lib/constants';
 import { removeCarPhoto, uploadCarPhoto, validatePhoto } from '@/api/storage';
 import { friendlyError } from '@/lib/supabase';
 import { AngleGuide } from './AngleGuide';
-import type { PhotoItem } from './PhotoUploader';
+import { autoBrand, type PhotoItem } from './PhotoUploader';
+import { preloadPlateDetector } from '@/lib/plates';
 
 type Slot = (typeof PHOTO_VIEWS)[number];
 const SLOTS = PHOTO_VIEWS.filter((v) => v.group !== 'other');
@@ -27,11 +28,12 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
   const fileFor = useRef<HTMLInputElement>(null);
   const target = useRef<{ view: PhotoView; replace?: PhotoItem } | null>(null);
   const [mask, setMask] = useState<PhotoItem | null>(null);
+  useEffect(() => { preloadPlateDetector(); }, []);
 
   async function saveMasked(file: File) {
     const it = mask; if (!it) return;
     const { path, url } = await uploadCarPhoto(userId, carId, file, () => undefined);
-    patch(it.key, { path, url, file, original: false, status: 'done', progress: 100 });
+    patch(it.key, { path, url, file, original: false, status: 'done', progress: 100, branded: true });
     await dropFile(it); // originals are only removed when the listing is saved
     setMask(null);
   }
@@ -40,9 +42,10 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
   const patch = (key: string, p: Partial<PhotoItem>) => onChange((prev) => prev.map((it) => (it.key === key ? { ...it, ...p } : it)));
 
   async function start(item: PhotoItem) {
-    patch(item.key, { status: 'uploading', progress: 0, error: undefined });
+    patch(item.key, { status: 'uploading', progress: 0, error: undefined, note: 'Hiding number plate…' });
     try {
-      const { path, url } = await uploadCarPhoto(userId, carId, item.file!, (pct) => patch(item.key, { progress: pct }));
+      const file = await autoBrand(item, patch);
+      const { path, url } = await uploadCarPhoto(userId, carId, file, (pct) => patch(item.key, { progress: pct, note: undefined }));
       patch(item.key, { status: 'done', progress: 100, path, url });
       URL.revokeObjectURL(item.url);
     } catch (e) {
@@ -93,9 +96,10 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
     <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunken">
       <img src={it.url} alt={label} className="h-full w-full object-cover" />
       {it.status === 'done' && <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-white"><CheckCircle2 className="h-3 w-3" aria-hidden />Done</span>}
+      {it.status === 'done' && it.branded && <span className="absolute right-2 top-2 rounded-full bg-[#0B1433]/85 px-2 py-0.5 text-[10px] font-bold text-[#E8CF94]">Plate hidden</span>}
       {it.status === 'uploading' && (
         <div className="absolute inset-x-0 bottom-0 bg-white/90 p-2">
-          <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold"><Loader2 className="h-3 w-3 animate-spin" aria-hidden />Uploading {it.progress}%</div>
+          <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold"><Loader2 className="h-3 w-3 animate-spin" aria-hidden />{it.note ?? `Uploading ${it.progress}%`}</div>
           <div className="h-1.5 rounded bg-line" role="progressbar" aria-valuenow={it.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} upload`}><div className="h-1.5 rounded bg-navy transition-all" style={{ width: `${it.progress}%` }} /></div>
         </div>
       )}
@@ -150,7 +154,7 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
       {mask && <PlateMasker src={mask.url} onCancel={() => setMask(null)} onSave={saveMasked} />}
       <div className="flex items-start gap-3 rounded-xl border border-[#D9BC78]/50 bg-[#FBF6EA] p-3 text-sm">
         <EyeOff className="mt-0.5 h-5 w-5 flex-none text-[#A8823C]" aria-hidden />
-        <p><b>Hide your number plate.</b> After uploading, tap <EyeOff className="inline h-4 w-4 align-text-bottom" aria-label="hide plate" /> on any photo where the number shows (front, rear, sides) and drag a box over it. Our team also checks every photo before it goes live.</p>
+        <p><b>Your number plate is hidden automatically.</b> We cover it with a DIVINE 9 CARS plate on your phone before the photo uploads, so your number is never shown. If one is missed, tap <EyeOff className="inline h-4 w-4 align-text-bottom" aria-label="hide plate" /> on that photo and drag a box over it.</p>
       </div>
 
       {rejects.length > 0 && <ul className="rounded-xl bg-danger-soft p-3 text-sm text-danger" role="alert">{rejects.map((r) => <li key={r}>{r}</li>)}</ul>}

@@ -35,6 +35,15 @@ function Review({ car, onDone }: { car: Car; onDone: () => void }) {
     catch (e) { notify(friendlyError(e), 'error'); } finally { setBusy(false); }
   }
 
+  const [branding, setBranding] = useState('');
+  async function brandAll() {
+    try {
+      const { brandCarPhotos } = await import('@/lib/plates');
+      const n = await brandCarPhotos(car, imgs, (d, t) => setBranding(`Checking photo ${Math.min(d + 1, t)} of ${t}…`),
+        (id, url) => setImgs((list) => list.map((x) => (x.id === id ? { ...x, url } : x))));
+      notify(n ? `DIVINE 9 CARS plate added on ${n} photo${n > 1 ? 's' : ''}` : 'No number plates found in these photos');
+    } catch (e) { notify(friendlyError(e), 'error'); } finally { setBranding(''); }
+  }
   async function saveMasked(file: File) {
     const im = imgs[photo]; if (!im) return;
     const url = await replaceCarImage(im, car, file);
@@ -64,6 +73,7 @@ function Review({ car, onDone }: { car: Car; onDone: () => void }) {
           </div>
         )}
         <p className="mt-2 text-xs text-ink-muted">{imgs.length} photo{imgs.length === 1 ? '' : 's'}</p>
+        {imgs.length > 0 && <Button size="sm" variant="accent" className="mt-2 w-full" onClick={brandAll} loading={!!branding}><EyeOff className="h-4 w-4" />{branding || 'Hide all number plates automatically'}</Button>}
       </div>
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-2">

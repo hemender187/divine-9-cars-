@@ -5,6 +5,21 @@ import { PHOTO_RULES, PHOTO_VIEWS, type PhotoView } from '@/lib/constants';
 import { removeCarPhoto, uploadCarPhoto, validatePhoto } from '@/api/storage';
 import { friendlyError } from '@/lib/supabase';
 
+/** Covers any number plate with the DIVINE 9 CARS plate before upload, so the real number never leaves the device. */
+export async function autoBrand(item: PhotoItem, patch: (key: string, p: Partial<PhotoItem>) => void): Promise<File> {
+  if (!item.file || item.branded !== undefined) return item.file!;
+  try {
+    const { brandPlates } = await import('@/lib/plates');
+    const res = await brandPlates(item.file);
+    if (!res) { patch(item.key, { branded: false }); return item.file; }
+    patch(item.key, { file: res.file, branded: true, url: URL.createObjectURL(res.file) });
+    return res.file;
+  } catch {
+    patch(item.key, { branded: false });
+    return item.file;
+  }
+}
+
 export interface PhotoItem {
   key: string;
   url: string;            // public URL once uploaded, or a local blob: preview while uploading
@@ -15,6 +30,8 @@ export interface PhotoItem {
   error?: string;
   file?: File;
   original?: boolean;     // existed before this edit session
+  note?: string;          // e.g. "Adding Divine 9 plate…"
+  branded?: boolean;      // number plate covered automatically
 }
 
 const SUGGESTED: PhotoView[] = ['front', 'rear', 'left', 'right', 'interior', 'dashboard', 'odometer', 'engine'];
@@ -30,9 +47,10 @@ export function PhotoUploader({ userId, carId, items, onChange }: {
   function patch(key: string, p: Partial<PhotoItem>) { onChange((prev) => prev.map((it) => (it.key === key ? { ...it, ...p } : it))); }
 
   async function start(item: PhotoItem) {
-    patch(item.key, { status: 'uploading', progress: 0, error: undefined });
+    patch(item.key, { status: 'uploading', progress: 0, error: undefined, note: 'Hiding number plate…' });
     try {
-      const { path, url } = await uploadCarPhoto(userId, carId, item.file!, (pct) => patch(item.key, { progress: pct }));
+      const file = await autoBrand(item, patch);
+      const { path, url } = await uploadCarPhoto(userId, carId, file, (pct) => patch(item.key, { progress: pct, note: undefined }));
       patch(item.key, { status: 'done', progress: 100, path, url });
       URL.revokeObjectURL(item.url);
     } catch (e) {
@@ -114,7 +132,7 @@ export function PhotoUploader({ userId, carId, items, onChange }: {
                 {idx === 0 && <span className="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold text-navy">Cover</span>}
                 {it.status === 'uploading' && (
                   <div className="absolute inset-x-0 bottom-0 bg-white/90 p-2">
-                    <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold"><Loader2 className="h-3 w-3 animate-spin" aria-hidden />Uploading {it.progress}%</div>
+                    <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold"><Loader2 className="h-3 w-3 animate-spin" aria-hidden />{it.note ?? `Uploading ${it.progress}%`}</div>
                     <div className="h-1.5 rounded bg-line" role="progressbar" aria-valuenow={it.progress} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress"><div className="h-1.5 rounded bg-navy transition-all" style={{ width: `${it.progress}%` }} /></div>
                   </div>
                 )}

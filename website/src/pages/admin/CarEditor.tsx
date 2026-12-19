@@ -104,7 +104,8 @@ function PhotoManager({ car, onChanged }: { car: Car; onChanged: () => void }) {
     for (const s of ready) {
       setStaged((p) => p.map((x) => x.key === s.key ? { ...x, state: 'uploading', progress: 0 } : x));
       try {
-        const { path, url } = await uploadCarPhoto(user.id, car.id, s.file, (pct) => setStaged((p) => p.map((x) => x.key === s.key ? { ...x, progress: pct } : x)));
+        const branded = await import('@/lib/plates').then((m) => m.brandPlates(s.file)).catch(() => null);
+        const { path, url } = await uploadCarPhoto(car.seller_id ?? user.id, car.id, branded?.file ?? s.file, (pct) => setStaged((p) => p.map((x) => x.key === s.key ? { ...x, progress: pct } : x)));
         done.push({ key: s.key, storage_path: path, url, view: s.view });
       } catch (e) {
         setStaged((p) => p.map((x) => x.key === s.key ? { ...x, state: 'error', error: friendlyError(e) } : x));
@@ -131,6 +132,17 @@ function PhotoManager({ car, onChanged }: { car: Car; onChanged: () => void }) {
   }
   function makeMain(i: number) { const n = [...images]; const [m] = n.splice(i, 1); n.unshift(m); void persistOrder(n); notify('Main photo changed'); }
 
+  const [branding, setBranding] = useState('');
+  async function brandAll() {
+    if (!images.length) return;
+    try {
+      const { brandCarPhotos } = await import('@/lib/plates');
+      const n = await brandCarPhotos(car, images, (d, t) => setBranding(`Checking photo ${Math.min(d + 1, t)} of ${t}…`),
+        (id, url) => setImages((p) => p.map((x) => (x.id === id ? { ...x, url } : x))));
+      notify(n ? `DIVINE 9 CARS plate added on ${n} photo${n > 1 ? 's' : ''}` : 'No number plates found in these photos');
+      if (n) onChanged();
+    } catch (e) { notify(friendlyError(e), 'error'); } finally { setBranding(''); }
+  }
   async function saveMasked(file: File) {
     if (!mask) return;
     const url = await replaceCarImage(mask, car, file);
@@ -139,7 +151,10 @@ function PhotoManager({ car, onChanged }: { car: Car; onChanged: () => void }) {
   }
   return (
     <Card title={`Photos (${images.length}/${PHOTO_RULES.maxFiles})`} action={
-      <Button size="sm" variant="outline" onClick={() => input.current?.click()} disabled={room <= 0}><ImagePlus className="h-4 w-4" />Add photos</Button>}>
+      <div className="flex flex-wrap gap-2">
+        {images.length > 0 && <Button size="sm" variant="accent" onClick={brandAll} loading={!!branding}><EyeOff className="h-4 w-4" />{branding || 'Hide all number plates'}</Button>}
+        <Button size="sm" variant="outline" onClick={() => input.current?.click()} disabled={room <= 0}><ImagePlus className="h-4 w-4" />Add photos</Button>
+      </div>}>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" aria-label="Choose photos" onChange={(e) => void pick(e.target.files)} />
       {mask && <PlateMasker src={mask.url} onCancel={() => setMask(null)} onSave={saveMasked} />}
       <p className="mb-4 text-sm text-ink-muted">The first photo is the main photo on the website. Large photos are compressed in your browser before upload (max {formatBytes(PHOTO_RULES.maxBytes)} after compression).</p>
