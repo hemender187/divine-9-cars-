@@ -138,7 +138,7 @@ function PhotoManager({ car, onChanged }: { car: Car; onChanged: () => void }) {
     try {
       const { brandCarPhotos } = await import('@/lib/plates');
       const n = await brandCarPhotos(car, images, (d, t) => setBranding(`Checking photo ${Math.min(d + 1, t)} of ${t}…`),
-        (id, url) => setImages((p) => p.map((x) => (x.id === id ? { ...x, url } : x))));
+        (id, url) => setImages((p) => p.map((x) => (x.id === id ? { ...x, url } : x))), true);
       notify(n ? `DIVINE 9 CARS plate added on ${n} photo${n > 1 ? 's' : ''}` : 'No number plates found in these photos');
       if (n) onChanged();
     } catch (e) { notify(friendlyError(e), 'error'); } finally { setBranding(''); }

@@ -64,7 +64,7 @@ export async function replaceCarImage(img: { id: string; storage_path: string | 
   const folder = car.seller_id ?? (await sb.auth.getUser()).data.user?.id;
   if (!folder) throw new Error('Please sign in again.');
   const { path, url } = await uploadCarPhoto(folder, car.id, file, () => undefined);
-  const { error } = await sb.from('car_images').update({ storage_path: path, url }).eq('id', img.id);
+  const { error } = await sb.from('car_images').update({ storage_path: path, url, plate_checked: true }).eq('id', img.id);
   if (error) { await sb.storage.from('car-images').remove([path]); throw error; }
   if (img.storage_path) await sb.storage.from('car-images').remove([img.storage_path]).catch(() => undefined);
   return url;

@@ -24,6 +24,8 @@ export interface CarImage {
   url: string;
   view: PhotoView | null;
   position: number;
+  /** Already checked for number plates (admin auto-hide). */
+  plate_checked?: boolean;
 }
 
 export interface Car {

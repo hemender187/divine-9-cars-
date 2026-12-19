@@ -44,6 +44,8 @@ function Sidebar({ onNavigate, counts }: { onNavigate?: () => void; counts: { pe
   );
 }
 
+let platesRan = false;
+
 export default function AdminLayout() {
   const { profile, user, signOut, isStaff } = useAuth();
   const [open, setOpen] = useState(false);
@@ -62,6 +64,18 @@ export default function AdminLayout() {
   }, [isStaff, location.pathname]);
 
   useEffect(() => { document.title = 'Control Room | THE DIVINE 9 CARS'; }, [location.pathname]);
+
+  // Automatically put the DIVINE 9 CARS plate on any listed photo not checked yet (runs in the background).
+  const [plates, setPlates] = useState<{ text: string; done?: boolean } | null>(null);
+  useEffect(() => {
+    if (!isStaff || platesRan) return;
+    platesRan = true;
+    let on = true;
+    import('@/lib/plates').then(({ brandAllCars }) => brandAllCars((text) => on && setPlates({ text })))
+      .then((r) => { if (!on) return; setPlates(r.photos ? { text: `DIVINE 9 CARS plate added on ${r.photos} photo${r.photos > 1 ? 's' : ''}. Refresh to see them.`, done: true } : null); })
+      .catch(() => on && setPlates(null));
+    return () => { on = false; platesRan = false; };
+  }, [isStaff]);
 
   async function logout() { await signOut(); navigate('/admin/login', { replace: true }); }
 
@@ -104,6 +118,13 @@ export default function AdminLayout() {
             </div>
           </header>
           <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 sm:py-8"><Outlet /></main>
+          {plates && (
+            <div role="status" className="fixed bottom-4 right-4 z-[60] flex max-w-sm items-center gap-3 rounded-xl bg-[#0B1433] px-4 py-3 text-sm text-white shadow-pop">
+              {!plates.done && <span className="h-4 w-4 flex-none animate-spin rounded-full border-2 border-[#D9BC78] border-t-transparent" aria-hidden />}
+              <span>{plates.text}</span>
+              {plates.done && <button type="button" onClick={() => window.location.reload()} className="rounded-lg bg-[#D9BC78] px-2.5 py-1 font-semibold text-[#0B1433]">Refresh</button>}
+            </div>
+          )}
         </div>
       </div>
       <Toasts />

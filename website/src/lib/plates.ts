@@ -173,22 +173,43 @@ export async function brandPlates(src: Blob | string): Promise<{ file: File; cou
 
 /**
  * Brands every photo of a listed car that shows a number plate, replacing the stored photo.
- * Returns how many photos were changed.
+ * Photos already checked are skipped unless `force`. Returns how many photos were changed.
  */
 export async function brandCarPhotos(
   car: { id: string; seller_id: string | null },
-  images: { id: string; url: string; storage_path: string | null }[],
+  images: { id: string; url: string; storage_path: string | null; plate_checked?: boolean }[],
   onProgress: (done: number, total: number, changed: number) => void,
   onReplaced: (id: string, url: string) => void,
+  force = false,
 ): Promise<number> {
   const { replaceCarImage } = await import('@/api/storage');
+  const { requireSupabase } = await import('@/lib/supabase');
+  const todo = force ? images : images.filter((i) => !i.plate_checked);
   let changed = 0;
-  for (let i = 0; i < images.length; i++) {
-    onProgress(i, images.length, changed);
-    const im = images[i];
-    const res = await brandPlates(im.url).catch(() => null);
+  for (let i = 0; i < todo.length; i++) {
+    onProgress(i, todo.length, changed);
+    const im = todo[i];
+    const res = await brandPlates(im.url).catch(() => undefined);
+    if (res === undefined) continue; // couldn't open: try again next time
     if (res) { const url = await replaceCarImage(im, car, res.file); onReplaced(im.id, url); changed++; }
+    else await requireSupabase().from('car_images').update({ plate_checked: true }).eq('id', im.id);
   }
-  onProgress(images.length, images.length, changed);
+  onProgress(todo.length, todo.length, changed);
   return changed;
+}
+
+/** Runs the plate check over every car's photos (admin). */
+export async function brandAllCars(onStatus: (text: string) => void): Promise<{ cars: number; photos: number }> {
+  const { requireSupabase } = await import('@/lib/supabase');
+  const { data, error } = await requireSupabase().from('cars')
+    .select('id, seller_id, make, model, car_images(id, url, storage_path, plate_checked)').order('created_at', { ascending: false }).limit(1000);
+  if (error) throw error;
+  type Row = { id: string; seller_id: string | null; make: string; model: string; car_images: { id: string; url: string; storage_path: string | null; plate_checked: boolean }[] };
+  const rows = ((data ?? []) as Row[]).filter((c) => c.car_images.some((i) => !i.plate_checked));
+  let photos = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const c = rows[i];
+    photos += await brandCarPhotos(c, c.car_images, (d, t) => onStatus(`Hiding number plates: ${c.make} ${c.model} (car ${i + 1} of ${rows.length}), photo ${Math.min(d + 1, t)} of ${t}`), () => undefined);
+  }
+  return { cars: rows.length, photos };
 }

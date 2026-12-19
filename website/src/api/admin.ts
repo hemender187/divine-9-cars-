@@ -8,7 +8,7 @@ import type {
 // and role checks inside SQL functions. The UI checks are for convenience only.
 
 export const ADMIN_PAGE_SIZE = 15;
-const IMG = 'car_images(id, car_id, storage_path, url, view, position)';
+const IMG = 'car_images(id, car_id, storage_path, url, view, position, plate_checked)';
 const sb = () => requireSupabase();
 function check<T>(r: { data: T; error: unknown }): T { if (r.error) throw r.error; return r.data; }
 function safeTerm(q: string) { return q.replace(/[%,()*\\:."']/g, ' ').trim().slice(0, 60); }
