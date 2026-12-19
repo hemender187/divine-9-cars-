@@ -314,7 +314,7 @@ export default function SellCar() {
               <Select label="Registration year" value={d.registration_year} onChange={set('registration_year')} error={errors.registration_year}>
                 <option value="">Same as manufacturing</option>{Array.from({ length: 30 }, (_, i) => currentYear - i).map((y) => <option key={y}>{y}</option>)}
               </Select>
-              <Input label="Registration number" value={d.registration_number} onChange={set('registration_number')} placeholder="KA01AB1234" error={errors.registration_number} hint="Private — seen only by our review team." autoCapitalize="characters" />
+              <Input label="Registration number" value={d.registration_number} onChange={set('registration_number')} placeholder="KA01AB1234" error={errors.registration_number} hint="Buyers see only part of it, like UP32**1177. The full number is seen only by our team." autoCapitalize="characters" />
               <Input label="Kilometres driven" required inputMode="numeric" value={d.km} onChange={(e) => setD((x) => ({ ...x, km: e.target.value.replace(/\D/g, '') }))} error={errors.km} placeholder="e.g. 42000" />
               <Select label="Fuel type" required value={d.fuel} onChange={set('fuel')} error={errors.fuel}><option value="">Select fuel</option>{FUELS.map((f) => <option key={f}>{f}</option>)}</Select>
               <Select label="Transmission" required value={d.transmission} onChange={set('transmission')} error={errors.transmission}><option value="">Select transmission</option>{TRANSMISSIONS.map((t) => <option key={t}>{t}</option>)}</Select>

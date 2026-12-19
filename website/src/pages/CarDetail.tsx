@@ -350,6 +350,7 @@ export default function CarDetail() {
     [Calendar, 'Make year', String(car.year)], [Calendar, 'Registration', `${car.registration_city}${car.registration_year ? ` · ${car.registration_year}` : ''}`],
     [Gauge, 'Kilometres', formatKm(car.km)], [Fuel, 'Fuel', car.fuel], [Cog, 'Transmission', car.transmission],
     [User, 'Ownership', conditionLabel(car)], [Cog, 'Body type', BODY_TYPES.find((b) => b.slug === car.body_type)?.name ?? car.body_type],
+    ...(car.reg_masked ? [[ShieldCheck, 'Reg number', car.reg_masked] as [typeof Gauge, string, string]] : []),
     [MapPin, 'Car location', car.city],
     ...(car.color ? [[Cog, 'Colour', car.color] as [typeof Gauge, string, string]] : []),
   ];

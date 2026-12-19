@@ -40,6 +40,8 @@ export interface Car {
   ownership: number;
   registration_city: string;
   registration_year: number | null;
+  /** Partly hidden RC number for the public, e.g. UP32**1177 (full number is private). */
+  reg_masked?: string | null;
   city: string;
   price: number;
   description: string;
