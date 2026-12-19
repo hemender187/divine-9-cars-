@@ -77,7 +77,7 @@ export function reportNumber(carId: string) { return `D9-${carId.replace(/-/g, '
 
 /** Show only the first part of a registration number, e.g. MH02XXXXXX. */
 export function maskReg(reg: string | null | undefined) {
-  // Partly hidden, like UP32**1177: the full RC number is seen only by the seller and admin.
+  // Only the state code is shown, like "DL ** ** ****": the full RC number is seen only by the seller and admin.
   const r = (reg ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  return r.length >= 6 ? `${r.slice(0, 4)}**${r.slice(-4)}` : '—';
+  return /^[A-Z]{2}/.test(r) ? `${r.slice(0, 2)} ** ** ****` : '—';
 }
