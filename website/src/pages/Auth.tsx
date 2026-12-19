@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { subscribeNewsletter } from '@/api/misc';
+import { OptIn } from '@/components/Newsletter';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button, Container, Input, useSeo } from '@/components/ui';
 import { BackendNeeded } from '@/components/layout/Layout';
@@ -23,6 +25,7 @@ export default function Auth({ mode }: { mode: Mode }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [optIn, setOptIn] = useState(false);
   const [recoveryReady, setRecoveryReady] = useState(mode !== 'reset');
   const [showPw, setShowPw] = useState(false);
   const [sentTo, setSentTo] = useState('');
@@ -57,6 +60,7 @@ export default function Auth({ mode }: { mode: Mode }) {
         const r = signUpSchema.safeParse(form);
         if (!r.success) { setErrors(fieldErrors(r.error)); return; }
         const { needsConfirmation, alreadyRegistered } = await signUp(r.data.email, r.data.password, r.data.full_name);
+        if (optIn && !alreadyRegistered) void subscribeNewsletter({ email: r.data.email, name: r.data.full_name, source: 'signup' }).catch(() => undefined);
         if (alreadyRegistered) setMsg({ kind: 'error', text: `An account with ${r.data.email} already exists. Sign in with your existing password, or use “Forgot password?” to set a new one.` });
         else if (needsConfirmation) setMsg({ kind: 'success', text: `We've sent a confirmation link to ${r.data.email}. Open it to activate your account, then sign in.` });
         else navigate(from, { replace: true });
@@ -108,6 +112,7 @@ export default function Auth({ mode }: { mode: Mode }) {
             )}
             {mode === 'login' && <Link to="/forgot-password" className="-mt-2 self-end text-sm font-semibold text-link">Forgot password?</Link>}
             {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
+            {mode === 'signup' && <OptIn checked={optIn} onChange={setOptIn} />}
             <Button type="submit" size="lg" loading={busy} disabled={mode === 'forgot' && cooldown > 0}>{mode === 'forgot' && cooldown > 0 ? `Send again in ${cooldown}s` : { login: 'Sign in', signup: 'Create account', forgot: sentTo ? 'Send again' : 'Send reset link', reset: 'Update password' }[mode]}</Button>
             {mode === 'forgot' && sentTo && <Link to={`/reset-password?email=${encodeURIComponent(sentTo)}`} className="text-center text-sm font-semibold text-link">I have the code →</Link>}
           </form>

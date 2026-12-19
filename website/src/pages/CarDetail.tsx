@@ -8,7 +8,8 @@ import clsx from 'clsx';
 import { Alert, Badge, Button, Container, Input, Select, Spinner, Textarea, useSeo } from '@/components/ui';
 import { CarGrid, CarPhoto } from '@/components/cars/CarCard';
 import { getCar, getSellerContact, listCars } from '@/api/cars';
-import { reportCar, sendCarEnquiry } from '@/api/misc';
+import { reportCar, sendCarEnquiry, subscribeNewsletter } from '@/api/misc';
+import { OptIn } from '@/components/Newsletter';
 import { BODY_TYPES } from '@/lib/constants';
 import { calcEmi, formatINR, formatKm, formatPrice, conditionLabel, timeAgo } from '@/lib/format';
 import { enquirySchema, fieldErrors } from '@/lib/validation';
@@ -118,13 +119,18 @@ function EnquiryForm({ car, onSent }: { car: Car; onSent: () => void }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [optIn, setOptIn] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault(); setMsg('');
     const parsed = enquirySchema.safeParse(form);
     if (!parsed.success) { setErrors(fieldErrors(parsed.error)); return; }
     setErrors({}); setBusy(true);
-    try { await sendCarEnquiry({ car_id: car.id, ...parsed.data, email: parsed.data.email || undefined }); onSent(); }
+    try {
+      await sendCarEnquiry({ car_id: car.id, ...parsed.data, email: parsed.data.email || undefined });
+      if (optIn && parsed.data.email) void subscribeNewsletter({ email: parsed.data.email, name: parsed.data.name, phone: parsed.data.phone, source: 'enquiry' }).catch(() => undefined);
+      onSent();
+    }
     catch (err) { setMsg(friendlyError(err)); }
     finally { setBusy(false); }
   }
@@ -137,6 +143,7 @@ function EnquiryForm({ car, onSent }: { car: Car; onSent: () => void }) {
       <Input label="Mobile number" required type="tel" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} error={errors.phone} hint="Shared only with this seller." autoComplete="tel" />
       <Input label="Email (optional)" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errors.email} autoComplete="email" />
       <Textarea label="Message" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} error={errors.message} rows={3} />
+      {form.email.trim() && <OptIn checked={optIn} onChange={setOptIn} />}
       {msg && <Alert kind="error">{msg}</Alert>}
       <Button type="submit" loading={busy}>Send enquiry</Button>
       {!user && <p className="text-[13px] text-ink-muted"><Link to="/login" className="font-semibold text-link">Sign in</Link> to track replies and see the seller's number after enquiring.</p>}

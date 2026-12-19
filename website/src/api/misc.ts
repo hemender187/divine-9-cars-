@@ -195,3 +195,15 @@ export async function adminDeletePart(id: string) {
   const { error } = await requireSupabase().from('car_parts').delete().eq('id', id);
   if (error) throw error;
 }
+
+// ---------- Newsletter (synced to Hostinger Reach) ----------
+export type SubscribeSource = 'footer' | 'home' | 'signup' | 'contact' | 'enquiry';
+/** Adds an email to the newsletter list; it is copied to Hostinger Reach automatically. Already subscribed counts as success. */
+export async function subscribeNewsletter(input: { email: string; name?: string; phone?: string; source: SubscribeSource }) {
+  const phone = input.phone?.replace(/[^\d+]/g, '');
+  const { error } = await requireSupabase().from('newsletter_subscribers').insert({
+    email: input.email.trim().toLowerCase(), name: input.name?.trim() || null,
+    phone: phone && /^\+?\d{10,13}$/.test(phone) ? phone : null, source: input.source,
+  });
+  if (error && (error as { code?: string }).code !== '23505') throw error;
+}

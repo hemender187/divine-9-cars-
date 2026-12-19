@@ -4,6 +4,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react
 import clsx from 'clsx';
 import { ChevronDown, Clock, Mail, Phone, Facebook, Instagram, Linkedin, MessageCircle, Twitter, LayoutDashboard, LogOut, MapPin, Menu, Search, Shield, ShoppingBag, X, Youtube } from 'lucide-react';
 import { Logo } from '../Logo';
+import { NewsletterBand } from '../Newsletter';
 import { buttonClass, Container, Spinner } from '../ui';
 import { useAuth } from '@/context/AuthContext';
 import { useApp } from '@/context/AppContext';
@@ -188,7 +189,7 @@ function Footer() {
   const real = (v?: string | null) => !!v && !/^\[.*\]$/.test(v.trim());
   const mapQuery = real(c.address) && c.address !== BRAND.address ? c.address : '';
   return (
-    <footer className="relative isolate mt-20 overflow-hidden bg-[#070D24] text-[#C9D2E3]">
+    <footer className="relative isolate mt-20 overflow-clip bg-[#070D24] text-[#C9D2E3]">
       <span className="glow-orb -z-10 h-80 w-80 bg-[#2A4392] left-[-8rem] top-[-8rem] opacity-40" aria-hidden />
       <span className="glow-orb -z-10 h-72 w-72 bg-[#3F5AB0] right-[-6rem] bottom-[-8rem] opacity-30 [animation-delay:-8s]" aria-hidden />
       {/* Call-to-action band */}
@@ -207,6 +208,7 @@ function Footer() {
         </div></div>
       </Container>
 
+      <Container className="pt-8"><NewsletterBand source="footer" /></Container>
       <Container className="flex flex-col gap-10 py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div className="flex flex-col gap-4">

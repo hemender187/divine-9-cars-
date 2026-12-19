@@ -158,7 +158,7 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className={`relative isolate overflow-hidden text-white ${site.heroVideo ? '-mt-[73px] pt-[73px] bg-black [&_h1]:drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] [&_p]:drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]' : 'bg-[#0B1433]'}`}>
+      <section className={`relative isolate overflow-clip text-white ${site.heroVideo ? '-mt-[73px] pt-[73px] bg-black [&_h1]:drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] [&_p]:drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]' : 'bg-[#0B1433]'}`}>
         {/* Optional background video/photo (licensed): public/videos/hero.mp4 or public/images/hero.jpg */}
         <HeroVideo src={site.heroVideo || '/videos/hero.mp4'} />
         {!site.heroVideo && <HeroBgPhoto />}

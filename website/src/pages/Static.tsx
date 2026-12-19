@@ -1,7 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
-import { sendContactMessage } from '@/api/misc';
+import { sendContactMessage, subscribeNewsletter } from '@/api/misc';
+import { OptIn } from '@/components/Newsletter';
 import { CursorGlow, GoldDust } from '@/components/effects';
 import { friendlyError } from '@/lib/supabase';
 import { Alert, Button, ButtonLink, Container, Input, Textarea, useSeo } from '@/components/ui';
@@ -119,6 +120,7 @@ function AboutPage() {
 
 function ContactForm() {
   const [f, setF] = useState({ name: '', phone: '', email: '', message: '' });
+  const [optIn, setOptIn] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -136,6 +138,7 @@ function ContactForm() {
     setBusy(true);
     try {
       await sendContactMessage({ name: f.name.trim(), phone, email: f.email.trim() || undefined, message: f.message.trim().slice(0, 2000) });
+      if (optIn && f.email.trim()) void subscribeNewsletter({ email: f.email, name: f.name, phone, source: 'contact' }).catch(() => undefined);
       setSent(true); setF({ name: '', phone: '', email: '', message: '' });
     } catch (e2) { setErr(friendlyError(e2)); } finally { setBusy(false); }
   }
@@ -156,6 +159,7 @@ function ContactForm() {
       <Input label="Email (optional)" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} error={errors.email} autoComplete="email" />
       <Textarea label="Message" required rows={5} maxLength={2000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} error={errors.message} />
       {err && <Alert kind="error">{err}</Alert>}
+      {f.email.trim() && <OptIn checked={optIn} onChange={setOptIn} />}
       <Button type="submit" loading={busy}>Send message</Button>
     </form>
   );
