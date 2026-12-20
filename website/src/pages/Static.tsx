@@ -69,7 +69,7 @@ function AboutPage() {
             <div className="mt-4 flex flex-col gap-4 text-[17px]">
               <p>The Divine 9 Cars was established in 2026 with a vision to create a trusted and customer-focused pre-owned automobile marketplace.</p>
               <p>Founded by <strong>Hemender Kumar</strong>, an automotive professional with over two decades of experience, the company brings together extensive industry knowledge, premium dealership experience and a strong understanding of the Indian used-car market.</p>
-              <p>Having worked with leading automotive organisations including Mercedes-Benz, BMW, Jaguar Land Rover, Toyota, Honda, Maruti Suzuki and Cars24 Elite, the founder brings practical expertise in vehicle procurement, valuation, sales, partnerships and dealership operations.</p>
+              <p>Having worked with leading automotive organisations, the founder brings practical expertise in vehicle procurement, valuation, sales, partnerships and dealership operations.</p>
               <p>The Divine 9 Cars operates through two complementary business models: connecting buyers and sellers through its marketplace platform and directly purchasing and selling pre-owned vehicles.</p>
               <p>Our aim is to simplify car transactions by combining professional automotive expertise with transparency, convenience and customer confidence.</p>
             </div>
