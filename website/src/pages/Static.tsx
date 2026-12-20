@@ -222,7 +222,6 @@ export default function Static({ page }: { page: Page }) {
           {TEMPLATE_NOTE}
           <h2>What we collect</h2><ul><li>Account details: name, email, phone, city.</li><li>Listing details and photos you upload.</li><li>Enquiries you send or receive.</li></ul>
           <h2>How we use it</h2><p>To run the marketplace, review listings, connect buyers and sellers, and respond to enquiries. Your phone number is shown to a buyer only after they enquire about your car. Registration numbers are shown to buyers with only the state code visible (for example DL ** ** ****); the full number is visible only to you and our review team.</p>
-          <h2>Storage and security</h2><p>Data is stored with our hosting provider (Supabase) with access rules that limit each user to their own records.</p>
           <h2>Your rights</h2><p>You can edit your profile, delete listings, or delete your account from Account Settings. Contact {BRAND.email} for any request under applicable Indian data-protection law.</p>
         </Prose>
       );
