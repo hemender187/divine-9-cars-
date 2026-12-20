@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, EyeOff, ImagePlus, Loader2, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { Camera, CheckCircle2, EyeOff, ImagePlus, Loader2, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { PlateMasker } from './PlateMasker';
 import clsx from 'clsx';
 import { PHOTO_RULES, PHOTO_VIEWS, type PhotoView } from '@/lib/constants';
@@ -21,12 +21,29 @@ export function missingAngles(items: PhotoItem[]): string[] {
 }
 
 /** Sell page photo step: one box per required angle with a picture of what to shoot, plus damage photos. */
+/** Phone camera photos can be very large: resize to 2400px and JPEG so they upload fast and pass the size limit. */
+async function shrinkPhoto(f: File): Promise<File> {
+  const big = f.size > 3 * 1024 * 1024 || !PHOTO_RULES.types.includes(f.type);
+  if (!big || !f.type.startsWith('image/')) return f;
+  try {
+    const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' } as ImageBitmapOptions);
+    const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+    const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/jpeg', 0.88));
+    return blob ? new File([blob], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f;
+  } catch { return f; }
+}
+
 export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
   userId: string; carId: string; items: PhotoItem[]; onChange: (fn: (prev: PhotoItem[]) => PhotoItem[]) => void; showErrors?: boolean;
 }) {
   const [rejects, setRejects] = useState<string[]>([]);
   const fileFor = useRef<HTMLInputElement>(null);
   const target = useRef<{ view: PhotoView; replace?: PhotoItem } | null>(null);
+  const cameraFor = useRef<HTMLInputElement>(null);
+  // Phones and tablets can open the camera straight from the page.
+  const [hasCamera] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches);
   const [mask, setMask] = useState<PhotoItem | null>(null);
   useEffect(() => { preloadPlateDetector(); }, []);
 
@@ -57,18 +74,20 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
     if (item.path && !item.original) { try { await removeCarPhoto(item.path); } catch { /* harmless */ } }
   }
 
-  function pick(view: PhotoView, replace?: PhotoItem) {
+  function pick(view: PhotoView, replace?: PhotoItem, camera = false) {
     target.current = { view, replace };
-    if (fileFor.current) { fileFor.current.multiple = view === 'damage'; fileFor.current.click(); }
+    const el = camera ? cameraFor.current : fileFor.current;
+    if (el) { el.multiple = !camera && view === 'damage'; el.click(); }
   }
 
-  function onFiles(files: FileList | null) {
+  async function onFiles(list: FileList | null) {
     const t = target.current;
-    if (!files?.length || !t) return;
+    if (!list?.length || !t) return;
+    const files = await Promise.all(Array.from(list).map((f) => shrinkPhoto(f)));
     const bad: string[] = [];
     const add: PhotoItem[] = [];
     const room = PHOTO_RULES.maxFiles - items.length + (t.replace ? 1 : 0);
-    for (const f of Array.from(files)) {
+    for (const f of files) {
       const err = validatePhoto(f);
       if (err) { bad.push(err); continue; }
       if (add.length >= room) { bad.push(`Maximum ${PHOTO_RULES.maxFiles} photos`); break; }
@@ -118,7 +137,7 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
     return (
       <li key={s.value} className={clsx('flex flex-col overflow-hidden rounded-xl border bg-white transition', missing ? 'border-danger ring-1 ring-danger/30' : it ? 'border-success/40' : 'border-line')}>
         {it ? PhotoBox({ it, label: s.label }) : (
-          <button type="button" onClick={() => pick(s.value)} className="group relative aspect-[4/3] bg-gradient-to-b from-[#F4F6FB] to-[#E9EDF6] p-2" aria-label={`Upload ${s.label} photo`}>
+          <button type="button" onClick={() => pick(s.value, undefined, hasCamera)} className="group relative aspect-[4/3] bg-gradient-to-b from-[#F4F6FB] to-[#E9EDF6] p-2" aria-label={`Upload ${s.label} photo`}>
             <AngleGuide view={s.value} className="h-full w-full transition duration-300 group-hover:scale-105" />
           </button>
         )}
@@ -128,12 +147,16 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
           <div className="mt-auto flex gap-1.5 pt-1.5">
             {it ? (
               <>
+                {hasCamera && <button type="button" onClick={() => pick(s.value, it, true)} title="Retake with camera" aria-label={`Retake ${s.label} photo with camera`} className="grid h-8 w-8 place-items-center rounded-lg border border-line-strong text-navy"><Camera className="h-4 w-4" aria-hidden /></button>}
                 <button type="button" onClick={() => pick(s.value, it)} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg border border-line-strong text-xs font-semibold"><RefreshCw className="h-3.5 w-3.5" aria-hidden />Change</button>
                 {it.status === 'done' && <button type="button" onClick={() => setMask(it)} title="Hide number plate" aria-label={`Hide number plate in ${s.label} photo`} className="grid h-8 w-8 place-items-center rounded-lg border border-line-strong text-navy hover:border-navy"><EyeOff className="h-4 w-4" aria-hidden /></button>}
                 <button type="button" onClick={() => remove(it)} aria-label={`Remove ${s.label} photo`} className="grid h-8 w-8 place-items-center rounded-lg text-danger hover:bg-danger-soft"><Trash2 className="h-4 w-4" aria-hidden /></button>
               </>
             ) : (
-              <button type="button" onClick={() => pick(s.value)} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-navy text-xs font-semibold text-white"><ImagePlus className="h-3.5 w-3.5" aria-hidden />Upload</button>
+              <>
+                {hasCamera && <button type="button" onClick={() => pick(s.value, undefined, true)} aria-label={`Take ${s.label} photo with camera`} className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg bg-navy text-xs font-semibold text-white"><Camera className="h-3.5 w-3.5" aria-hidden />Camera</button>}
+                <button type="button" onClick={() => pick(s.value)} aria-label={`Upload ${s.label} photo from gallery`} className={clsx('inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-lg text-xs font-semibold', hasCamera ? 'border border-line-strong bg-white text-ink' : 'bg-navy text-white')}><ImagePlus className="h-3.5 w-3.5" aria-hidden />{hasCamera ? 'Gallery' : 'Upload'}</button>
+              </>
             )}
           </div>
         </div>
@@ -144,7 +167,10 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
   return (
     <div className="flex flex-col gap-6">
       <input ref={fileFor} type="file" accept={PHOTO_RULES.types.join(',')} className="sr-only" aria-label="Choose photo"
-        onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} />
+        onChange={(e) => { void onFiles(e.target.files); e.target.value = ''; }} />
+      {/* Opens the phone's back camera directly */}
+      <input ref={cameraFor} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Take photo with camera"
+        onChange={(e) => { void onFiles(e.target.files); e.target.value = ''; }} />
 
       <div className="sticky top-[76px] z-10 rounded-xl border border-line bg-white/95 p-3 shadow-card backdrop-blur">
         <div className="flex items-center justify-between text-sm"><span className="font-semibold">{doneRequired} of {REQUIRED_VIEWS.length} required photos</span><span className="text-ink-muted">{pct}%</span></div>
@@ -182,10 +208,14 @@ export function GuidedPhotos({ userId, carId, items, onChange, showErrors }: {
             </li>
           ))}
           <li>
-            <button type="button" onClick={() => pick('damage')} className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong bg-surface-sunken p-3 text-center hover:border-navy">
-              <AngleGuide view="damage" className="h-16 w-16" />
-              <span className="inline-flex items-center gap-1 text-sm font-semibold"><Plus className="h-4 w-4" aria-hidden />Add damage photos</span>
-            </button>
+            <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong bg-surface-sunken p-3 text-center">
+              <AngleGuide view="damage" className="h-14 w-14" />
+              <span className="text-sm font-semibold">Add damage photos</span>
+              <div className="flex gap-1.5">
+                {hasCamera && <button type="button" onClick={() => pick('damage', undefined, true)} className="inline-flex h-8 items-center gap-1 rounded-lg bg-navy px-3 text-xs font-semibold text-white"><Camera className="h-3.5 w-3.5" aria-hidden />Camera</button>}
+                <button type="button" onClick={() => pick('damage')} className="inline-flex h-8 items-center gap-1 rounded-lg border border-line-strong bg-white px-3 text-xs font-semibold"><Plus className="h-3.5 w-3.5" aria-hidden />{hasCamera ? 'Gallery' : 'Upload'}</button>
+              </div>
+            </div>
           </li>
         </ul>
       </section>
