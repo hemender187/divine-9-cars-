@@ -21,14 +21,14 @@ html, body { overflow-x: clip; }
 /* ---------- Motion (luxury feel). Everything is switched off for visitors who prefer reduced motion. ---------- */
 @layer components {
   /* Scroll reveal: elements with data-reveal fade up when they enter the screen (see useScrollReveal). */
-  [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--reveal-delay, 0ms); }
-  [data-reveal="left"] { transform: translateX(-36px); }
-  [data-reveal="right"] { transform: translateX(36px); }
-  [data-reveal="zoom"] { transform: scale(.94); }
-  [data-reveal].reveal-above { transform: translateY(-28px); }
-  [data-reveal="left"].reveal-above { transform: translateX(-36px); }
-  [data-reveal="right"].reveal-above { transform: translateX(36px); }
-  [data-reveal="zoom"].reveal-above { transform: scale(.94); }
+  [data-reveal] { opacity: 0; transform: perspective(1200px) translateY(40px) rotateX(16deg); transform-origin: 50% 100%; transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--reveal-delay, 0ms); }
+  [data-reveal="left"] { transform: perspective(1200px) translateX(-40px) rotateY(14deg); transform-origin: 0 50%; }
+  [data-reveal="right"] { transform: perspective(1200px) translateX(40px) rotateY(-14deg); transform-origin: 100% 50%; }
+  [data-reveal="zoom"] { transform: perspective(1200px) scale(.92) rotateX(10deg); }
+  [data-reveal].reveal-above { transform: perspective(1200px) translateY(-40px) rotateX(-16deg); transform-origin: 50% 0; }
+  [data-reveal="left"].reveal-above { transform: perspective(1200px) translateX(-40px) rotateY(14deg); }
+  [data-reveal="right"].reveal-above { transform: perspective(1200px) translateX(40px) rotateY(-14deg); }
+  [data-reveal="zoom"].reveal-above { transform: perspective(1200px) scale(.92) rotateX(-10deg); }
   [data-reveal].is-visible { opacity: 1; transform: none; }
   [data-reveal].reveal-instant { transition: none; }
 
@@ -69,6 +69,17 @@ html, body { overflow-x: clip; }
   .fairy-bulb { animation: twinkle 1.6s ease-in-out infinite; }
   .nav-link::after { content: ''; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 2px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #A8823C, #F3D98B, #A8823C); transform: scaleX(0); transition: transform 0.35s cubic-bezier(.2,.8,.2,1); }
   .nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
+  /* 3D spinning gold coin (logo medallion) */
+  .coin3d-stage { perspective: 900px; }
+  .coin3d { position: relative; transform-style: preserve-3d; animation: coinSpin 9s cubic-bezier(.45,.05,.55,.95) infinite; }
+  .coin3d > * { position: absolute; inset: 0; border-radius: 9999px; }
+  .coin3d-face { backface-visibility: hidden; overflow: hidden; box-shadow: inset 0 0 0 3px #D9BC78, inset 0 0 18px rgba(0,0,0,.35); }
+  /* 3D flip cards */
+  .flip3d { perspective: 1000px; }
+  .flip3d-inner { display: grid; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+  .flip3d-inner > * { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .flip3d-back { transform: rotateY(180deg); }
+  @media (hover: hover) { .flip3d:hover .flip3d-inner, .flip3d:focus-visible .flip3d-inner { transform: rotateY(180deg); } }
   .page-enter { animation: pageEnter .45s ease-out both; }
   .road-line { stroke-dasharray: 40 18; animation: road 1.2s linear infinite; }
 }
@@ -84,12 +95,14 @@ html, body { overflow-x: clip; }
 @keyframes spinBorder { to { --ang: 360deg; } }
 @keyframes goldSweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
 @keyframes twinkle { 0%, 100% { opacity: 1; box-shadow: 0 0 8px 2px currentColor; } 50% { opacity: 0.35; box-shadow: 0 0 2px 0 currentColor; } }
-@keyframes pageEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pageEnter { from { opacity: 0; transform: perspective(1400px) translateY(14px) rotateX(4deg); } to { opacity: 1; transform: none; } }
+@keyframes coinSpin { 0% { transform: rotateY(0deg) rotateX(8deg); } 50% { transform: rotateY(180deg) rotateX(-8deg); } 100% { transform: rotateY(360deg) rotateX(8deg); } }
 @keyframes road { to { stroke-dashoffset: -58; } }
 
 @media (prefers-reduced-motion: reduce) {
+  .flip3d-inner { transition: none !important; }
   [data-reveal], .hero-rise > * { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
-  .fairy-bulb, .gold-shimmer, .gold-border::before, .shimmer, .wa-ring::before, .page-enter, .ken-burns, .float-slow, .glow-orb, .marquee-track, .road-line { animation: none !important; }
+  .coin3d, .fairy-bulb, .gold-shimmer, .gold-border::before, .shimmer, .wa-ring::before, .page-enter, .ken-burns, .float-slow, .glow-orb, .marquee-track, .road-line { animation: none !important; }
   .shine::after { display: none; }
 }
 

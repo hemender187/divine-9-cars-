@@ -5,7 +5,7 @@ import { ButtonLink, Chip, Container, SectionHeading, Alert, useSeo, buttonClass
 import { BodyTypeIcon, CarGrid, CarGridSkeleton, CarSilhouette } from '@/components/cars/CarCard';
 import { getCarsByIds, getSiteStats, listFeatured, listRecent } from '@/api/cars';
 import { useRecent } from '@/lib/localLists';
-import { CursorGlow, GoldDust, Tilt, WordStrip } from '@/components/effects';
+import { Coin3D, CursorGlow, GoldDust, Tilt, WordStrip } from '@/components/effects';
 import { BODY_TYPES, BUDGETS, POPULAR_MAKES } from '@/lib/constants';
 import { slugify } from '@/lib/format';
 import { friendlyError } from '@/lib/supabase';
@@ -241,10 +241,19 @@ export default function Home() {
         <SectionHeading eyebrow="Browse by body type" title="What are you driving next?" />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {BODY_TYPES.map((b) => (
-            <Link key={b.slug} to={`/body/${b.slug}`} data-reveal style={{ ['--reveal-delay' as string]: `${BODY_TYPES.indexOf(b) * 70}ms` }} className="group flex flex-col gap-3 rounded-card border border-line bg-white p-4 transition duration-500 hover:-translate-y-1.5 hover:border-[#D9BC78]/70 hover:shadow-[0_24px_44px_-18px_rgba(34,52,111,0.45)]">
-              <div className="flex h-20 items-center justify-center rounded-xl bg-surface-sunken text-navy-2 transition duration-500 group-hover:bg-gradient-to-br group-hover:from-[#0B1433] group-hover:to-navy group-hover:text-[#F3D98B] [&_svg]:transition-transform [&_svg]:duration-700 group-hover:[&_svg]:translate-x-2"><BodyTypeIcon type={b.slug} className="w-28" /></div>
-              <span className="font-semibold">{b.name}</span>
-              <span className="-mt-2 text-[13px] text-ink-muted">{b.hint}</span>
+            <Link key={b.slug} to={`/body/${b.slug}`} data-reveal style={{ ['--reveal-delay' as string]: `${BODY_TYPES.indexOf(b) * 70}ms` }} className="flip3d group block rounded-card focus-visible:outline-none">
+              <div className="flip3d-inner">
+                <div className="flex h-full flex-col gap-3 rounded-card border border-line bg-white p-4 shadow-sm">
+                  <div className="flex h-20 items-center justify-center rounded-xl bg-surface-sunken text-navy-2"><BodyTypeIcon type={b.slug} className="w-28" /></div>
+                  <span className="font-semibold">{b.name}</span>
+                  <span className="-mt-2 text-[13px] text-ink-muted">{b.hint}</span>
+                </div>
+                <div aria-hidden className="flip3d-back flex flex-col items-center justify-center gap-2 rounded-card border border-[#D9BC78]/60 bg-gradient-to-br from-[#0B1433] via-navy to-[#2A4392] p-4 text-center text-white shadow-[0_24px_44px_-18px_rgba(34,52,111,0.6)]">
+                  <BodyTypeIcon type={b.slug} className="w-24 text-[#F3D98B]" />
+                  <span className="font-bold">{b.name}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#F3E9CF] to-[#D9BC78] px-3 py-1 text-xs font-bold text-[#0B1433]">View cars →</span>
+                </div>
+              </div>
             </Link>
           ))}
         </div>
@@ -279,6 +288,7 @@ export default function Home() {
             <h2 className="text-2xl font-bold sm:text-[28px]">Selling? List your car yourself.</h2>
             <p className="mt-2 text-[#D6DEE8]">A few short steps with guided photos. Our team checks every car before it goes live, with a free PDF car report.</p>
           </div>
+          <Coin3D size={110} className="hidden lg:block" />
           <div className="flex flex-wrap gap-3">
             <Link to="/valuation" className={buttonClass('outline', 'lg', '!border-[#D9BC78]/60 !bg-transparent !text-white hover:!border-[#D9BC78]')}>Get valuation</Link>
             <ButtonLink to="/sell" variant="accent" size="lg" className="shine">Sell your car</ButtonLink>

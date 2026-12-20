@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { sendContactMessage, subscribeNewsletter } from '@/api/misc';
 import { OptIn } from '@/components/Newsletter';
-import { CursorGlow, GoldDust } from '@/components/effects';
+import { Coin3D, CursorGlow, GoldDust } from '@/components/effects';
 import { friendlyError } from '@/lib/supabase';
 import { Alert, Button, ButtonLink, Container, Input, Textarea, useSeo } from '@/components/ui';
 import { BRAND } from '@/lib/constants';
@@ -53,11 +53,14 @@ function AboutPage() {
         <span className="glow-orb -z-10 h-80 w-80 bg-[#2A4392] right-[-6rem] top-[-6rem]" aria-hidden />
         <GoldDust className="-z-[5]" density={50} />
         <CursorGlow />
-        <Container className="max-w-4xl">
+        <Container className="flex max-w-5xl items-center justify-between gap-10">
+          <div className="min-w-0">
           <p className="eyebrow-line is-visible text-xs font-bold uppercase tracking-[0.16em] text-[#D9BC78]">About us</p>
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-6xl"><span className="gold-shimmer">THE DIVINE 9 CARS</span></h1>
           <p className="mt-4 text-2xl font-semibold text-[#E8D9A8]">Trust. Transparency. Value.</p>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[#C9D2E3]">A trusted, customer-focused pre-owned automobile marketplace, built on more than two decades of automotive experience.</p>
+          </div>
+          <Coin3D size={180} className="hidden flex-none md:block" />
         </Container>
       </section>
 

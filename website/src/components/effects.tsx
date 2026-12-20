@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { logoUrl } from '@/components/Logo';
 
 const reduceMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const finePointer = () => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
@@ -184,5 +185,27 @@ export function SantaHat() {
       <rect x="4" y="34" width="40" height="10" rx="5" fill="#fff" />
       <circle cx="55" cy="32" r="6" fill="#fff" />
     </svg>
+  );
+}
+
+/** Spinning 3D gold coin with the logo on both faces. */
+export function Coin3D({ size = 140, className = '' }: { size?: number; className?: string }) {
+  const edge = 14; // coin thickness in px, built from stacked rings
+  const logo = (
+    <span className="absolute inset-[6%] overflow-hidden rounded-full bg-white">
+      <img src={logoUrl} alt="" className="h-full w-full object-cover" draggable={false} />
+    </span>
+  );
+  return (
+    <div aria-hidden className={`coin3d-stage pointer-events-none select-none ${className}`} style={{ width: size, height: size }}>
+      <div className="coin3d h-full w-full">
+        {Array.from({ length: edge }, (_, i) => (
+          <span key={i} style={{ transform: `translateZ(${i - edge / 2}px)`, background: i % 2 ? '#B8913F' : '#A8823C' }} />
+        ))}
+        <span className="coin3d-face bg-gradient-to-br from-[#F3E9CF] via-[#D9BC78] to-[#8C6A2C]" style={{ transform: `translateZ(${edge / 2}px)` }}>{logo}</span>
+        <span className="coin3d-face bg-gradient-to-br from-[#F3E9CF] via-[#D9BC78] to-[#8C6A2C]" style={{ transform: `rotateY(180deg) translateZ(${edge / 2}px)` }}>{logo}</span>
+      </div>
+      <div className="mx-auto mt-4 h-3 w-3/4 rounded-full bg-black/30 blur-md" />
+    </div>
   );
 }
