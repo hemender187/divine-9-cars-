@@ -116,7 +116,8 @@ function Detail({ row, onChanged, onDeleted }: { row: Row; onChanged: (s: Enquir
 
 export default function Enquiries() {
   const { notify } = useApp();
-  const [tab, setTab] = useState<'car' | 'finance'>('car');
+  // Finance and parts are switched off for now: only car and contact-form enquiries are shown.
+  const tab = 'car' as 'car' | 'finance';
   const [q, setQ] = useState('');
   const dq = useDebounced(q);
   const [status, setStatus] = useState<EnquiryStatus | ''>('');
@@ -135,13 +136,7 @@ export default function Enquiries() {
 
   return (
     <>
-      <PageHeader title="Enquiries" sub="Buyer, parts and finance enquiries from the website." />
-      <div role="tablist" aria-label="Enquiry type" className="mb-4 inline-flex rounded-xl bg-surface-sunken p-1">
-        {([['car', 'Cars & parts'], ['finance', 'Finance']] as const).map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} type="button" onClick={() => { setTab(k); setPage(1); }}
-            className={clsx('h-9 rounded-lg px-4 text-sm font-semibold', tab === k ? 'bg-white shadow-card' : 'text-ink-muted')}>{l}</button>
-        ))}
-      </div>
+      <PageHeader title="Enquiries" sub="Car enquiries and contact form messages from the website." />
       <div className="rounded-card border border-line bg-white">
         <div className="flex flex-wrap gap-2 border-b border-line p-4">
           <SearchBox value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search name, phone, email, message" />
@@ -149,7 +144,7 @@ export default function Enquiries() {
             <option value="">All statuses</option>{ENQ_STATUS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </FilterSelect>
           {tab === 'car' && <FilterSelect label="Type" value={kind} onChange={(v) => { setKind(v as 'car' | 'parts' | 'contact' | ''); setPage(1); }}>
-            <option value="">All enquiries</option><option value="car">Cars only</option><option value="contact">Contact form</option><option value="parts">Parts only</option>
+            <option value="">All enquiries</option><option value="car">Cars only</option><option value="contact">Contact form</option>
           </FilterSelect>}
         </div>
         {list.error && <Alert kind="error" className="m-4">{list.error}</Alert>}

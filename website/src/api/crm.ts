@@ -35,7 +35,7 @@ export const sourceLabel = (s?: string) => SOURCES.find((x) => x.value === s)?.l
 /** All leads (newest first). Small business volume, so one query is fine. */
 export async function listLeads(): Promise<Lead[]> {
   return check(await sb().from('enquiries').select('*, cars(id, make, model, year, seller_id, seller_name, price)')
-    .order('created_at', { ascending: false }).limit(3000)) as Lead[];
+    .neq('kind', 'parts').order('created_at', { ascending: false }).limit(3000)) as Lead[];
 }
 export async function getLead(id: string): Promise<Lead> {
   return check(await sb().from('enquiries').select('*, cars(id, make, model, year, seller_id, seller_name, price)').eq('id', id).single()) as Lead;

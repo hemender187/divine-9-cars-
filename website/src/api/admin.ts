@@ -158,6 +158,7 @@ export async function listEnquiriesAdmin(f: { q?: string; status?: EnquiryStatus
   let q = sb().from('enquiries').select('*, cars(id, make, model, year, seller_id, seller_name, price)', { count: 'exact' });
   if (f.status) q = q.eq('status', f.status);
   if (f.kind) q = q.eq('kind', f.kind);
+  else q = q.neq('kind', 'parts'); // parts are switched off for now
   if (f.q) { const t = safeTerm(f.q); if (t) q = q.or(`name.ilike.%${t}%,phone.ilike.%${t}%,email.ilike.%${t}%,message.ilike.%${t}%`); }
   const from = (page - 1) * ADMIN_PAGE_SIZE;
   const { data, error, count } = await q.order('created_at', { ascending: false }).range(from, from + ADMIN_PAGE_SIZE - 1);
