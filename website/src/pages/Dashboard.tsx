@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
-import { Eye, Heart, Inbox, Plus, Search, Settings, User, Car as CarIcon, Trash2 } from 'lucide-react';
+import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { Eye, Heart, Plus, Search, Settings, User, Car as CarIcon, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { Alert, Badge, Button, ButtonLink, EmptyState, Input, Select, Spinner, STATUS_META, Container, useSeo } from '@/components/ui';
 import { CarGrid, CarPhoto } from '@/components/cars/CarCard';
@@ -111,7 +111,8 @@ function SavedSearches() {
   );
 }
 
-function Enquiries() {
+/** Customer enquiries list (not shown in the dashboard menu any more; kept for later use). */
+export function Enquiries() {
   const { user } = useAuth();
   const { notify } = useApp();
   const { data, error, reload } = useLoad<Enquiry[]>(listMyEnquiries, []);
@@ -234,7 +235,6 @@ function AccountSettings() {
 const TABS = [
   { to: '', label: 'My Listings', icon: CarIcon, el: <MyListings /> },
   { to: 'favourites', label: 'Favourites', icon: Heart, el: <Favourites /> },
-  { to: 'enquiries', label: 'Enquiries', icon: Inbox, el: <Enquiries /> },
   { to: 'saved', label: 'Saved Cars & Searches', icon: Search, el: <SavedSearches /> },
   { to: 'profile', label: 'Profile', icon: User, el: <Profile /> },
   { to: 'settings', label: 'Account Settings', icon: Settings, el: <AccountSettings /> },
@@ -264,6 +264,8 @@ export default function Dashboard() {
               const el = <><h2 className="mb-4 text-xl font-bold">{t.label}</h2>{t.el}</>;
               return t.to ? <Route key={t.label} path={t.to} element={el} /> : <Route key={t.label} index element={el} />;
             })}
+            {/* Old link: Enquiries is no longer shown to customers */}
+            <Route path="enquiries" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </section>
       </div>
