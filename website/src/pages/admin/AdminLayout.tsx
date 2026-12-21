@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import {
-  BarChart3, Car as CarIcon, CheckSquare, ExternalLink, Flag, Globe, Inbox, Layers, LogOut, Menu, Package, Settings, Users, X, Target, TrendingUp, EyeOff } from 'lucide-react';
+  BarChart3, Car as CarIcon, CheckSquare, ExternalLink, Flag, Globe, Inbox, Layers, LogOut, Menu, Settings, Users, X, Target, TrendingUp, EyeOff } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Toasts } from '@/components/layout/Layout';
 import { ROLE_LABEL, useAuth, type Permission } from '@/context/AuthContext';
@@ -20,7 +20,6 @@ export const ADMIN_NAV: { to: string; label: string; icon: typeof BarChart3; per
   { to: '/admin/customers', label: 'Customers', icon: Users, perm: 'customers' },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Inbox, perm: 'enquiries', badge: 'enquiries' },
   { to: '/admin/website', label: 'Website', icon: Globe, perm: 'website' },
-  { to: '/admin/parts', label: 'Car parts', icon: Package, perm: 'cars' },
   { to: '/admin/reports', label: 'Reports', icon: Flag, perm: 'cars' },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
