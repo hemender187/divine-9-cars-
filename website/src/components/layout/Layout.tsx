@@ -80,7 +80,7 @@ function AccountMenu({ glass }: { glass?: boolean } = {}) {
         Account <ChevronDown className="h-4 w-4" aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-12 z-40 w-56 rounded-xl border border-line bg-white p-1.5 shadow-pop">
+        <div role="menu" className="absolute right-0 top-12 z-40 w-56 rounded-xl border border-line bg-white p-1.5 text-ink shadow-pop">
           <Link role="menuitem" to="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-surface-sunken"><LayoutDashboard className="h-4 w-4" aria-hidden />My dashboard</Link>
           {isStaff && <Link role="menuitem" to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-surface-sunken"><Shield className="h-4 w-4" aria-hidden />Control Room</Link>}
           <button role="menuitem" type="button" onClick={async () => { setOpen(false); await signOut(); navigate('/'); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-surface-sunken"><LogOut className="h-4 w-4" aria-hidden />Sign out</button>
