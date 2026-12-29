@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { ChevronDown, Clock, Mail, Phone, Facebook, Instagram, Linkedin, MessageCircle, Twitter, LayoutDashboard, LogOut, MapPin, Menu, Search, Shield, ShoppingBag, X, Youtube } from 'lucide-react';
 import { Logo } from '../Logo';
 import { NewsletterBand } from '../Newsletter';
+import { ConsentGate } from '../ConsentGate';
 import { buttonClass, Container, Spinner } from '../ui';
 import { useAuth } from '@/context/AuthContext';
 import { useApp } from '@/context/AppContext';
@@ -312,6 +313,7 @@ export function Layout() {
       <Toasts />
       <CompareTray />
       <ScrollProgress />
+      <ConsentGate />
       {FESTIVE && <Snowfall />}
       <WhatsAppFab />
       <BottomNav />

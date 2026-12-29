@@ -15,6 +15,8 @@ export interface Profile {
   status: 'active' | 'suspended';
   suspended_reason: string | null;
   created_at: string;
+  consent_at?: string | null;
+  consent_version?: string | null;
 }
 
 export interface CarImage {

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { subscribeNewsletter } from '@/api/misc';
 import { OptIn } from '@/components/Newsletter';
+import { CONSENT_TEXT } from '@/lib/consent';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button, Container, Input, useSeo } from '@/components/ui';
 import { BackendNeeded } from '@/components/layout/Layout';
@@ -26,6 +27,8 @@ export default function Auth({ mode }: { mode: Mode }) {
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [optIn, setOptIn] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [consentErr, setConsentErr] = useState('');
   const [recoveryReady, setRecoveryReady] = useState(mode !== 'reset');
   const [showPw, setShowPw] = useState(false);
   const [sentTo, setSentTo] = useState('');
@@ -59,6 +62,7 @@ export default function Auth({ mode }: { mode: Mode }) {
       } else if (mode === 'signup') {
         const r = signUpSchema.safeParse(form);
         if (!r.success) { setErrors(fieldErrors(r.error)); return; }
+        if (!consent) { setConsentErr('Please tick the consent box to create your account.'); return; }
         const { needsConfirmation, alreadyRegistered } = await signUp(r.data.email, r.data.password, r.data.full_name);
         if (optIn && !alreadyRegistered) void subscribeNewsletter({ email: r.data.email, name: r.data.full_name, source: 'signup' }).catch(() => undefined);
         if (alreadyRegistered) setMsg({ kind: 'error', text: `An account with ${r.data.email} already exists. Sign in with your existing password, or use “Forgot password?” to set a new one.` });
@@ -112,6 +116,15 @@ export default function Auth({ mode }: { mode: Mode }) {
             )}
             {mode === 'login' && <Link to="/forgot-password" className="-mt-2 self-end text-sm font-semibold text-link">Forgot password?</Link>}
             {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
+            {mode === 'signup' && (
+              <div>
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-surface p-3 text-[13px] leading-5 text-ink">
+                  <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setConsentErr(''); }} aria-invalid={!!consentErr} aria-describedby={consentErr ? 'consent-err' : undefined} className="mt-0.5 h-4 w-4 flex-none accent-[#22346F]" />
+                  <span>{CONSENT_TEXT} <Link to="/privacy" target="_blank" className="font-semibold text-link">Privacy Policy</Link></span>
+                </label>
+                {consentErr && <p id="consent-err" className="mt-1.5 text-sm text-danger">{consentErr}</p>}
+              </div>
+            )}
             {mode === 'signup' && <OptIn checked={optIn} onChange={setOptIn} />}
             <Button type="submit" size="lg" loading={busy} disabled={mode === 'forgot' && cooldown > 0}>{mode === 'forgot' && cooldown > 0 ? `Send again in ${cooldown}s` : { login: 'Sign in', signup: 'Create account', forgot: sentTo ? 'Send again' : 'Send reset link', reset: 'Update password' }[mode]}</Button>
             {mode === 'forgot' && sentTo && <Link to={`/reset-password?email=${encodeURIComponent(sentTo)}`} className="text-center text-sm font-semibold text-link">I have the code →</Link>}

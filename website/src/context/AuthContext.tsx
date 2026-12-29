@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { CONSENT_VERSION } from '@/lib/consent';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase, requireSupabase, SITE_URL } from '@/lib/supabase';
 import { getProfile } from '@/api/misc';
@@ -76,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signUp(email, password, fullName) {
       const { data, error } = await requireSupabase().auth.signUp({
         email, password,
-        options: { data: { full_name: fullName }, emailRedirectTo: `${SITE_URL}/login` },
+        options: { data: { full_name: fullName, consent_version: CONSENT_VERSION, consent_at: new Date().toISOString() }, emailRedirectTo: `${SITE_URL}/login` },
       });
       if (error) throw error;
       // Supabase hides whether an email exists: an already-confirmed email comes back as a user with no identities.
